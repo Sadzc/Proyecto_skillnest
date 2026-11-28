@@ -1,5 +1,7 @@
 from indexar_corpus import CORPUS, preparar_chunks
 
+FUENTES = {"schema.yml", "manual_de_usuario.txt"}
+
 
 def test_un_chunk_por_documento_con_chunk_size_400():
     chunks, ids = preparar_chunks(CORPUS)
@@ -11,13 +13,18 @@ def test_ids_unicos_y_predecibles():
     assert len(ids) == len(set(ids))
     assert "fct_revenue.route_id_0" in ids
     assert "dim_routes.activa_0" in ids
+    assert "manual.limites_de_uso_0" in ids
 
 
 def test_metadata_permite_citar_la_fuente():
     chunks, _ = preparar_chunks(CORPUS)
+    assert {c.metadata["fuente"] for c in chunks} == FUENTES
     for chunk in chunks:
-        assert chunk.metadata["fuente"] == "schema.yml"
-        assert chunk.metadata["modelo"]
+        if chunk.metadata["fuente"] == "schema.yml":
+            assert chunk.metadata["modelo"]
+        else:
+            assert chunk.metadata["seccion"]
+            assert chunk.metadata["doc_id"].startswith("manual.")
 
 
 def test_documento_largo_se_divide_con_ids_consecutivos():

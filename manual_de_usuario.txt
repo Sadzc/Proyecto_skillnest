@@ -1,26 +1,22 @@
-# Manual de Integración y Operación - API de Pagos y Notificaciones v2.4
+# Manual de usuario - Asistente de documentación del Data Warehouse
 
-## 1. Política de Reintentos y Conexión de Red
-El cliente HTTP reintenta las solicitudes de manera automática ante la presencia de un TimeoutError o fallos temporales de conexión (códigos de estado 502, 503 y 504). El sistema aplica una política de espera exponencial con un máximo de 3 intentos:
-- Primer reintento: espera de 2 segundos.
-- Segundo reintento: espera de 4 segundos.
-- Tercer reintento: espera de 8 segundos.
-Si tras el tercer intento la conexión no se restablece, el cliente arroja una excepción NetworkConnectionError y registra el incidente en el log de auditoría.
+## Qué cubre el asistente
+El asistente responde preguntas sobre la documentación del data warehouse: los modelos fct_revenue (ingresos diarios por ruta) y dim_routes (catálogo de rutas), sus columnas y los KPI definidos en este manual. Cada respuesta cita su fuente: schema.yml o este manual.
 
-## 2. Errores de Autenticación y Autorización
-Los errores asociados a credenciales inválidas (códigos HTTP 401 Unauthorized y 403 Forbidden) no activan ningún mecanismo de reintento automático. La ejecución finaliza de inmediato arrojando un AuthenticationError. Para resolver este problema:
-- Confirme que el parámetro API_KEY esté correctamente declarado en el entorno de ejecución.
-- Verifique que el token de acceso no haya expirado (vigencia estándar de 24 horas).
-- Revise que la cuenta emisora posea permisos de escritura sobre la colección solicitada.
+## Cómo hacer preguntas
+Haz una pregunta por vez y nombra el modelo o la columna si los conoces, por ejemplo: ¿qué significa route_id en dim_routes? Las respuestas citan su fuente con números entre corchetes, como [1]. No incluyas datos personales en la pregunta.
 
-## 3. Límites de Tasa (Rate Limiting) y Cuotas
-El entorno estándar permite hasta un máximo de 60 peticiones por minuto por cada clave de API individual. Cuando se excede este volumen:
-- El servidor responderá con el código HTTP 429 Too Many Requests.
-- La cabecera 'Retry-After' indicará el número de segundos que el cliente debe suspender el envío de tráfico antes de retomar la operación.
-- El cliente debe pausar su hilo de ejecución durante dicho intervalo para evitar el bloqueo temporal de la dirección IP.
+## KPI ingreso por pasajero
+El ingreso por pasajero se calcula como ingresos / pasajeros, ambas columnas de fct_revenue, para una ruta y un día. Para un período se suman primero los ingresos y los pasajeros y luego se divide; no se promedian los valores diarios. Si pasajeros es 0, el KPI queda nulo en vez de dividir por cero.
 
-## 4. Control de Costos y Facturación de Sesión
-El consumo computacional de cada llamada se contabiliza en una variable de sesión en memoria durante la ejecución activa del proceso.
-- Las consultas de solo lectura consumen 1 unidad de crédito por cada bloque de 100 registros recuperados.
-- Las operaciones de escritura y actualización consumen 5 unidades de crédito por transacción confirmada.
-Al cerrar la sesión del cliente mediante el método client.close(), se emite un reporte consolidado con el total de unidades consumidas y se sincroniza con el módulo de facturación central.
+## KPI ingresos y pasajeros por ruta
+Suma ingresos y pasajeros de fct_revenue agrupando por route_id dentro del rango de fecha elegido. Para mostrar la ruta con nombre se une con dim_routes por route_id y se agregan origen y destino. Solo cuentan las rutas presentes en dim_routes.
+
+## Qué hace cuando no tiene información
+Si el contexto recuperado no alcanza para responder, el asistente lo dice explícitamente en vez de inventar y no agrega citas. Suele pasar con métricas o columnas que no están en schema.yml ni en este manual. En ese caso, pide al equipo de datos que documente el concepto para poder indexarlo.
+
+## Re-documentación con aprobación humana
+Cuando una columna existe pero no tiene descripción, como activa en dim_routes, puedes solicitar su re-documentación. La solicitud abre un ticket al equipo de Data Engineering y no se ejecuta hasta que una persona la aprueba o la rechaza. El asistente no propone textos y nunca modifica schema.yml.
+
+## Límites de uso
+El asistente solo lee documentación: no ejecuta consultas SQL ni accede a los datos del warehouse, así que no entrega cifras reales, y nunca escribe en schema.yml. Usa gemini-3.6-flash con una cuota diaria limitada, y una respuesta puede tardar cerca de un minuto. Un cambio en la documentación se refleja recién al reindexar.

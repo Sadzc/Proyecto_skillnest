@@ -25,17 +25,18 @@ CHUNK_OVERLAP = 20
 RUTA_RESULTADOS = (Path(__file__).resolve().parent.parent
                    / "docs" / "resultados" / "resultados_evaluacion.txt")
 
-# Conjunto de evaluación. Los ids se etiquetaron leyendo el CORPUS de indexar_corpus.py,
-# ANTES de correr nada contra el retriever. Cada id es <doc_id>_<n> (ver preparar_chunks).
+# Conjunto de evaluación. Los ids se etiquetaron leyendo el CORPUS de indexar_corpus.py
+# (schema.yml + manual_de_usuario.txt), ANTES de correr nada contra el retriever. Cada id es <doc_id>_<n> (ver preparar_chunks).
 # Las preguntas usan palabras distintas a las del corpus a propósito: miden búsqueda
 # semántica, no coincidencia literal.
 casos_evaluacion = [
     {"pregunta": "cada cuanto se genera una fila en la tabla de ingresos",
      "ids_relevantes": {"fct_revenue_0"}},
+    # route_id está documentado en las dos tablas: ambos chunks responden.
     {"pregunta": "que campo identifica de forma unica a cada ruta",
-     "ids_relevantes": {"fct_revenue.route_id_0"}},
+     "ids_relevantes": {"fct_revenue.route_id_0", "dim_routes.route_id_0"}},
     {"pregunta": "con que tabla se relaciona el identificador de ruta",
-     "ids_relevantes": {"fct_revenue.route_id_0"}},
+     "ids_relevantes": {"fct_revenue.route_id_0", "dim_routes.route_id_0"}},
     {"pregunta": "en que moneda se registran los ingresos del dia",
      "ids_relevantes": {"fct_revenue.ingresos_0"}},
     {"pregunta": "cuanta gente viajo en una ruta en un dia determinado",
@@ -46,12 +47,21 @@ casos_evaluacion = [
      "ids_relevantes": {"dim_routes.origen_0"}},
     {"pregunta": "como se llama el campo con la ciudad de llegada",
      "ids_relevantes": {"dim_routes.origen_0"}},
+    # El manual nombra activa como ejemplo de columna sin descripción.
     {"pregunta": "que columna del catalogo de rutas no esta documentada",
-     "ids_relevantes": {"dim_routes.activa_0"}},
-    # Varios chunks relevantes: las tres columnas documentadas de la tabla de hechos.
+     "ids_relevantes": {"dim_routes.activa_0",
+                        "manual.re_documentacion_con_aprobacion_humana_0"}},
+    # Varios chunks relevantes: las cuatro columnas documentadas de la tabla de hechos.
     {"pregunta": "que columnas tiene la tabla de hechos de ingresos",
-     "ids_relevantes": {"fct_revenue.route_id_0", "fct_revenue.ingresos_0",
-                        "fct_revenue.pasajeros_0"}},
+     "ids_relevantes": {"fct_revenue.fecha_0", "fct_revenue.route_id_0",
+                        "fct_revenue.ingresos_0", "fct_revenue.pasajeros_0"}},
+    # Preguntas sobre el manual de usuario (manual_de_usuario.txt).
+    {"pregunta": "como se obtiene cuanto dinero deja en promedio cada viajero",
+     "ids_relevantes": {"manual.kpi_ingreso_por_pasajero_0"}},
+    {"pregunta": "quien da el visto bueno antes de cambiar la descripcion de un campo",
+     "ids_relevantes": {"manual.re_documentacion_con_aprobacion_humana_0"}},
+    {"pregunta": "que contesta el asistente si no encuentra datos para mi consulta",
+     "ids_relevantes": {"manual.que_hace_cuando_no_tiene_informacion_0"}},
     # Sin respuesta en el corpus: ids_relevantes vacío -> recall n/a, fuera del promedio.
     {"pregunta": "cual es el margen de ganancia por ruta",
      "ids_relevantes": set()},

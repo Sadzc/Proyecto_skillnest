@@ -1,5 +1,7 @@
 import os
+import re
 import time
+import unicodedata
 from collections import defaultdict
 from pathlib import Path
 
@@ -12,16 +14,21 @@ load_dotenv()
 
 # Misma ruta y mismo nombre de colección en indexación y consulta (guía de troubleshooting).
 # Ruta anclada al repo, no al directorio desde donde se ejecuta el script.
-PERSIST_DIR = str(Path(__file__).resolve().parent.parent / "vectorstore")
+RAIZ = Path(__file__).resolve().parent.parent
+PERSIST_DIR = str(RAIZ / "vectorstore")
 COLLECTION = "docs_dwh"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
+RUTA_MANUAL = RAIZ / "manual_de_usuario.txt"
 
-# Corpus: extractos de la documentación del data warehouse (schema.yml).
+# Corpus del schema: extractos de la documentación del data warehouse (schema.yml).
 # Cada entrada lleva su metadata para que el Gate 2 pueda CITAR la fuente.
-CORPUS = [
+CORPUS_SCHEMA = [
     {"texto": "El modelo fct_revenue es la tabla de hechos con los ingresos diarios por ruta. "
               "Contiene una fila por día y por ruta activa.",
      "fuente": "schema.yml", "modelo": "fct_revenue"},
+    {"texto": "La columna fecha en fct_revenue indica el día al que corresponden los ingresos "
+              "y los pasajeros de la fila.",
+     "fuente": "schema.yml", "modelo": "fct_revenue", "columna": "fecha"},
     {"texto": "La columna route_id en fct_revenue es el identificador único de la ruta. "
               "Se usa para relacionar con dim_routes.",
      "fuente": "schema.yml", "modelo": "fct_revenue", "columna": "route_id"},
@@ -34,6 +41,9 @@ CORPUS = [
     {"texto": "El modelo dim_routes es la dimensión con el catálogo de rutas activas del sistema. "
               "Tiene una fila por ruta.",
      "fuente": "schema.yml", "modelo": "dim_routes"},
+    {"texto": "La columna route_id en dim_routes es la clave primaria del catálogo: identifica "
+              "cada ruta y es la que referencia fct_revenue.route_id.",
+     "fuente": "schema.yml", "modelo": "dim_routes", "columna": "route_id"},
     {"texto": "La columna origen en dim_routes indica la ciudad de origen de la ruta. "
               "La columna destino indica la ciudad de destino.",
      "fuente": "schema.yml", "modelo": "dim_routes", "columna": "origen"},
@@ -41,6 +51,30 @@ CORPUS = [
               "documentada. Es una columna que requiere re-documentación.",
      "fuente": "schema.yml", "modelo": "dim_routes", "columna": "activa"},
 ]
+
+
+def _slug(titulo):
+    """'Qué hace cuando no tiene información' -> 'que_hace_cuando_no_tiene_informacion'."""
+    sin_tildes = unicodedata.normalize("NFKD", titulo).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9]+", "_", sin_tildes.lower()).strip("_")
+
+
+def cargar_manual(ruta=RUTA_MANUAL):
+    """Lee cada sección '## ' del manual como un documento del corpus.
+
+    Doc_id 'manual.<slug del título>'; el texto incluye el título para que el chunk
+    se entienda solo. Lo anterior a la primera sección (el título '# ') se ignora.
+    """
+    documentos = []
+    for bloque in re.split(r"^## ", Path(ruta).read_text(encoding="utf-8"), flags=re.M)[1:]:
+        titulo, _, cuerpo = bloque.partition("\n")
+        titulo, cuerpo = titulo.strip(), cuerpo.strip()
+        documentos.append({"texto": f"{titulo}\n{cuerpo}", "fuente": RUTA_MANUAL.name,
+                           "seccion": titulo, "doc_id": f"manual.{_slug(titulo)}"})
+    return documentos
+
+
+CORPUS = CORPUS_SCHEMA + cargar_manual()
 
 
 def con_reintentos(operacion, max_intentos=4, espera_inicial=5):
@@ -60,7 +94,10 @@ def con_reintentos(operacion, max_intentos=4, espera_inicial=5):
 
 
 def _doc_id(entrada):
-    """Id estable por documento de origen: 'fct_revenue.route_id' o 'dim_routes'."""
+    """Id estable por documento de origen: 'fct_revenue.route_id', 'dim_routes' o el
+    doc_id que ya traiga la entrada (ej. 'manual.limites_de_uso')."""
+    if entrada.get("doc_id"):
+        return entrada["doc_id"]
     columna = entrada.get("columna")
     return f"{entrada['modelo']}.{columna}" if columna else entrada["modelo"]
 

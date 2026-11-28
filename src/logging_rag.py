@@ -6,7 +6,7 @@ cuántos chunks se recuperaron, cuántos se descartaron por sospechosos y por qu
 tokens costó la llamada al modelo.
 
 Gobernanza: no se guarda texto crudo. De la pregunta, los chunks y la respuesta solo se
-loguea su longitud y una huella (hash sha256 truncado).
+loguea su longitud y una huella.
 """
 
 import argparse
@@ -21,6 +21,7 @@ from logging.handlers import RotatingFileHandler
 from pathlib import Path
 
 from langchain_core.callbacks import BaseCallbackHandler
+from langchain_core.messages import AIMessage
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.runnables import RunnableLambda, RunnablePassthrough
 
@@ -215,18 +216,42 @@ class HandlerDeTrazabilidad(BaseCallbackHandler):
 # Paso 4: una sola consulta con las tres piezas
 # ---------------------------------------------------------------------------
 
+RESPUESTA_SIN_CONTEXTO = "No tengo informacion suficiente y verificada para responder esto."
+
+
 def construir_cadena(retriever, chat_model):
-    """retriever -> filtro de inyección -> contexto numerado -> prompt con roles -> modelo."""
-    contexto = (
-        retriever
-        | RunnableLambda(filtrar_documentos_sospechosos)
-        | RunnableLambda(lambda chunks: formatear_contexto(chunks)[0])
+    """retriever -> filtro de inyección -> contexto numerado -> prompt con roles -> modelo.
+
+    Gate 2: si el filtro descarta TODOS los chunks, la cadena corta antes del modelo con
+    RESPUESTA_SIN_CONTEXTO y un evento 'sin_contexto_confiable' (no se gastan tokens).
+    """
+    generar = (
+        {"contexto": lambda x: formatear_contexto(x["chunks"])[0],
+         "pregunta": lambda x: x["pregunta"]}
+        | PROMPT
+        | chat_model
     )
-    return {"contexto": contexto, "pregunta": RunnablePassthrough()} | PROMPT | chat_model
+
+    def decidir(entrada):
+        if entrada["chunks"]:
+            return generar  # LangChain lo invoca con la misma entrada y los mismos callbacks
+        logger.warning("sin contexto confiable", extra={"extra_data": {
+            "evento": "sin_contexto_confiable",
+        }})
+        return AIMessage(content=RESPUESTA_SIN_CONTEXTO,
+                         usage_metadata={"input_tokens": 0, "output_tokens": 0, "total_tokens": 0})
+
+    chunks_limpios = retriever | RunnableLambda(filtrar_documentos_sospechosos)
+    return ({"chunks": chunks_limpios, "pregunta": RunnablePassthrough()}
+            | RunnableLambda(decidir))
 
 
-def procesar_consulta(pregunta, retriever, chat_model):
-    """Corre una consulta con su propio trace_id. Devuelve (trace_id, AIMessage)."""
+def procesar_consulta(pregunta, retriever, chat_model, callbacks_extra=None):
+    """Corre una consulta con su propio trace_id. Devuelve (trace_id, AIMessage).
+
+    `callbacks_extra` (opcional): handlers adicionales, por ejemplo para capturar los chunks
+    recuperados y resolver las citas sin volver a llamar al retriever (servicio_rag.py).
+    """
     token = trace_id_var.set("trace-" + uuid.uuid4().hex[:8])  # uno nuevo en CADA consulta
     try:
         trace_id = trace_id_var.get()
@@ -236,7 +261,7 @@ def procesar_consulta(pregunta, retriever, chat_model):
         }})
         cadena = construir_cadena(retriever, chat_model)
         respuesta = cadena.invoke(pregunta, config={
-            "callbacks": [HandlerDeTrazabilidad()],  # una vez, en la cadena completa
+            "callbacks": [HandlerDeTrazabilidad(), *(callbacks_extra or [])],  # en la cadena completa
             "metadata": {"trace_id": trace_id},      # los pasos hijos la heredan
         })
         registrar_consumo(respuesta)

@@ -19,9 +19,11 @@ habilitar Vertex AI con facturacion, cuando hoy trabajo con el free tier. Con RA
 corregir un documento del schema.yml se refleja en segundos, sin reentrenar.
 
 ## 4. Que necesitarias para ejecutarla
-El corpus indexado hoy (src/indexar_corpus.py) tiene 7 documentos de 2 modelos
-(fct_revenue y dim_routes). Me faltan por indexar 4 columnas que ya aparecen en mi dataset
-de casos (src/dataset_tuning.py) pero no en el corpus: fct_revenue.fecha, fct_revenue.monto,
-fct_revenue.ocupacion y dim_routes.estado, con lo que el corpus pasaria a 11 documentos.
-Tampoco hay indexada ninguna definicion de KPI (0 hoy). No necesito ejemplos etiquetados
-adicionales, porque no uso PEFT ni fine-tuning.
+El corpus indexado hoy (src/indexar_corpus.py) tiene 16 documentos de 2 fuentes:
+9 del schema.yml (modelos fct_revenue y dim_routes, incluidas las columnas fct_revenue.fecha
+y dim_routes.route_id) y 7 secciones del manual_de_usuario.txt, entre ellas las definiciones
+de los KPI ingreso por pasajero e ingresos y pasajeros por ruta. fct_revenue.fecha ya quedo
+indexada; me faltan 3 columnas que aparecen en mi dataset de casos (src/dataset_tuning.py)
+pero no en el corpus: fct_revenue.monto, fct_revenue.ocupacion y dim_routes.estado, con lo
+que el corpus pasaria a 19 documentos. No necesito ejemplos etiquetados adicionales, porque
+no uso PEFT ni fine-tuning.

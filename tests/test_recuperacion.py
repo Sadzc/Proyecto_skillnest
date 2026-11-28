@@ -7,6 +7,8 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 from indexar_corpus import CORPUS, preparar_chunks
 from recuperacion import construir_prompt, formatear_contexto, resolver_citas
 
+FUENTES = ("schema.yml", "manual_de_usuario.txt")
+
 @pytest.fixture
 def vectorstore(tmp_path):
     chunks, ids = preparar_chunks(CORPUS)
@@ -21,7 +23,7 @@ def test_citas_tiene_k_entradas_con_claves_consecutivas(vectorstore):
 
 def test_ninguna_cita_es_desconocida(vectorstore):
     _, citas = construir_prompt("cualquier pregunta", k=4, vectorstore=vectorstore)
-    assert all("schema.yml" in fuente and fuente != "desconocida" for fuente in citas.values())
+    assert all(fuente.startswith(FUENTES) for fuente in citas.values())
 
 def test_prompt_contiene_la_pregunta_exacta_y_la_instruccion_de_citar(vectorstore):
     pregunta = "¿Qué significa la columna route_id?"

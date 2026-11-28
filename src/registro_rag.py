@@ -2,6 +2,13 @@
 Corre consultas RAG REALES (embeddings + generación con Gemini), mide el tiempo de cada
 etapa por separado y toma los tokens reales de la respuesta del modelo. Cada consulta
 agrega una línea (JSON Lines) a registros_latencia_costo.jsonl, en la raíz del proyecto.
+
+Gobernanza: no se guarda el texto de la pregunta, solo su id (P1..P3 o "libre"), su largo
+y su huella (la misma de logging_rag).
+
+Gate 2: mide con el prompt activo (v2 de registro_prompts.py: roles separados + <contexto>),
+el mismo que usa servicio_rag.py, y guarda su huella en "prompt_huella". Los registros
+anteriores al Gate 2 se midieron con la v1 (PROMPT_TEMPLATE de recuperacion.py).
 """
 
 import argparse
@@ -14,8 +21,12 @@ from pathlib import Path
 
 from consumir_gemini import PRECIO_ENTRADA, PRECIO_SALIDA  # USD por token
 from indexar_corpus import cargar_vectorstore
+from logging_rag import PROMPT, huella
 from preflight import preflight_check
-from recuperacion import MODELO_LLM, PROMPT_TEMPLATE, formatear_contexto
+from recuperacion import MODELO_LLM, formatear_contexto
+from registro_prompts import NOMBRE_PROMPT, construir_registro
+
+PROMPT_HUELLA = construir_registro().ultima(NOMBRE_PROMPT)["huella"]  # versión activa
 
 RAIZ = Path(__file__).resolve().parent.parent
 RUTA_REGISTRO = RAIZ / "registros_latencia_costo.jsonl"
@@ -27,6 +38,13 @@ PREGUNTAS = [
     "que columnas tiene la tabla de hechos de ingresos",
     "cual es el margen de ganancia por ruta",
 ]
+
+
+def identificar_pregunta(pregunta):
+    """Campos que reemplazan al texto: 'P1'..'P3' si es de la tanda, 'libre' si no."""
+    pregunta_id = f"P{PREGUNTAS.index(pregunta) + 1}" if pregunta in PREGUNTAS else "libre"
+    return {"pregunta_id": pregunta_id, "pregunta_len": len(pregunta),
+            "pregunta_hash": huella(pregunta)}
 
 
 @contextmanager
@@ -71,7 +89,7 @@ def registrar_consulta(pregunta, k=3, vectorstore=None, chat_model=None):
         chunks = vectorstore.similarity_search_by_vector(vector, k=k)
 
     contexto, _ = formatear_contexto(chunks)
-    prompt = PROMPT_TEMPLATE.format(contexto=contexto, pregunta=pregunta)
+    prompt = PROMPT.invoke({"contexto": contexto, "pregunta": pregunta})  # prompt v2
 
     with medir(tiempos, "generacion"):  # red
         respuesta = chat_model.invoke(prompt)
@@ -79,7 +97,8 @@ def registrar_consulta(pregunta, k=3, vectorstore=None, chat_model=None):
     tokens = dict(respuesta.usage_metadata) if respuesta.usage_metadata else None
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "pregunta": pregunta,
+        **identificar_pregunta(pregunta),
+        "prompt_huella": PROMPT_HUELLA,
         "k": k,
         "tiempos_ms": {etapa: round(s * 1000, 2) for etapa, s in tiempos.items()},
         "tiempo_total_ms": round(sum(tiempos.values()) * 1000, 2),

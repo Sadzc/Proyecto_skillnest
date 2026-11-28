@@ -4,16 +4,17 @@
 
 # 1. Conjunto de evaluacion: lista de diccionarios, uno por pregunta.
 # Cada caso: la pregunta y el SET de ids de los chunks relevantes, etiquetados a mano
-# leyendo el corpus (no el retriever).
+# leyendo el corpus (no el retriever). Los ids son los chunks reales del manual de usuario
+# (manual_de_usuario.txt), tal como los genera preparar_chunks en indexar_corpus.py.
 casos_evaluacion = [
-    {"pregunta": "que hace el cliente si una llamada tarda demasiado",
-     "ids_relevantes": {"doc0"}},
-    {"pregunta": "que pasa si la clave de api es invalida",
-     "ids_relevantes": {"doc1"}},
-    {"pregunta": "como se calcula el costo de una llamada",
-     "ids_relevantes": {"doc2"}},
-    {"pregunta": "como decide el agente que herramienta usar",
-     "ids_relevantes": {"doc3"}},
+    {"pregunta": "como se calcula el ingreso por pasajero",
+     "ids_relevantes": {"manual.kpi_ingreso_por_pasajero_0"}},
+    {"pregunta": "que hace el asistente si no tiene informacion",
+     "ids_relevantes": {"manual.que_hace_cuando_no_tiene_informacion_0"}},
+    {"pregunta": "quien aprueba la re-documentacion de una columna",
+     "ids_relevantes": {"manual.re_documentacion_con_aprobacion_humana_0"}},
+    {"pregunta": "como se suman ingresos y pasajeros por ruta",
+     "ids_relevantes": {"manual.kpi_ingresos_y_pasajeros_por_ruta_0"}},
 ]
 
 
@@ -77,10 +78,16 @@ def evaluar_recuperacion(retriever, casos, k=3):
 
 # 4. Version simulada: reemplaza retriever.invoke por resultados fijos
 ids_recuperados_por_pregunta = {
-    "que hace el cliente si una llamada tarda demasiado": ["doc0", "doc4", "doc2"],
-    "que pasa si la clave de api es invalida": ["doc2", "doc4", "doc3"],
-    "como se calcula el costo de una llamada": ["doc2", "doc0", "doc4"],
-    "como decide el agente que herramienta usar": ["doc4", "doc3", "doc1"],
+    "como se calcula el ingreso por pasajero":
+        ["manual.kpi_ingreso_por_pasajero_0", "fct_revenue.pasajeros_0", "fct_revenue.ingresos_0"],
+    "que hace el asistente si no tiene informacion":
+        ["manual.limites_de_uso_0", "manual.que_cubre_el_asistente_0",
+         "manual.como_hacer_preguntas_0"],
+    "quien aprueba la re-documentacion de una columna":
+        ["manual.re_documentacion_con_aprobacion_humana_0", "dim_routes.activa_0",
+         "manual.limites_de_uso_0"],
+    "como se suman ingresos y pasajeros por ruta":
+        ["fct_revenue_0", "manual.kpi_ingresos_y_pasajeros_por_ruta_0", "fct_revenue.ingresos_0"],
 }
 
 
@@ -109,5 +116,5 @@ if __name__ == "__main__":
 
     # 5. Casos borde: ya no lanzan ZeroDivisionError
     print()
-    print(precision_at_k([], {"doc0"}))
-    print(recall_at_k(["doc0"], set()))
+    print(precision_at_k([], {"manual.limites_de_uso_0"}))
+    print(recall_at_k(["manual.limites_de_uso_0"], set()))
