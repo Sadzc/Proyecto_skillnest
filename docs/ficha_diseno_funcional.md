@@ -20,10 +20,10 @@ El equipo de datos de una empresa ficticia mediana mantiene un data warehouse de
 - RNF-05: El servicio levanta desde cero en un contenedor Docker, siguiendo el README, en menos de 10 minutos.
 ### Alcance
 Imprescindible: RF-01, RF-02, RF-03
-Deseable: RF-04, RF-07
-Fuera de alcance: RF-05 (requiere sistemas y datos reales), RF-06 (no hay frontend en el programa)
+Deseable: RF-04
+Fuera de alcance: RF-05 (requiere sistemas y datos reales), RF-06 (no hay frontend en el programa), RF-07 (no cabe en el presupuesto)
 
-Nota de alcance: el MVP se demuestra con un corpus simulado de 2 modelos dbt (fct_revenue y dim_routes) más el manual de usuario, como muestra del escenario de 60 tablas. La escalabilidad se demuestra solo si se completa el requerimiento deseable de corpus sintético. Estimación de horas en src/presupuesto_alcance.py (30 h disponibles, 15 h netas, MVP de 12,5 h).
+Nota de alcance: el MVP se demuestra con un corpus simulado de 2 modelos dbt (fct_revenue y dim_routes) más el manual de usuario, como muestra del escenario de 60 tablas. La escalabilidad a 60 tablas no se demuestra en este MVP: el corpus sintético (RF-07) no cabe en el presupuesto. Estimación de horas en src/presupuesto_alcance.py (30 h disponibles, 15 h netas): el script deja 12,5 h dentro del MVP porque incluye RF-04, pero el plan por hitos construye 10,5 h, ya que RF-04 (construido en el Gate 2) queda como deseable, sin hito.
 
 ## 3. Arquitectura de la solución
 Diagrama: docs/diagrama_arquitectura_gate3.png
@@ -34,7 +34,22 @@ Diagrama: docs/diagrama_arquitectura_gate3.png
 - Empaquetado: contenedor Docker con el índice vectorstore/ montado como volumen y la clave pasada con --env-file al ejecutar (se construye en el Gate 3).
 
 ## 4. Criterios de aceptación
-[PENDIENTE: se completa en el Bloque 34]
+- CA-01 (RF-01): Al enviar la pregunta "¿Qué significa la columna route_id?" al endpoint de consulta, la respuesta es un JSON que incluye los campos "respuesta" y "fuentes".
+- CA-02 (RF-02): Para esa misma pregunta, "fuentes" contiene al menos una entrada que empieza con "schema.yml".
+- CA-03 (RF-02): Ante la pregunta "¿Cuál es el margen de ganancia por ruta?", que la documentación no cubre, la respuesta dice que no tiene información suficiente y no entrega ningún valor de margen.
+- CA-04 (RF-03): Al pedir la cobertura del modelo "dim_routes", el servicio responde 3 de 4 columnas documentadas (75 %).
+- CA-05 (RF-03): Al pedir la cobertura del modelo inexistente "fct_ventas", el servicio responde que no encontró el modelo y no entrega ningún porcentaje.
+- CA-06 (RNF-01): En las 10 consultas de prueba, al menos 9 responden en menos de 90 segundos.
+- CA-07 (RNF-02): Tras ejecutar las 10 consultas de prueba, ninguna línea de "rag_logs.jsonl" contiene el texto completo de una pregunta.
+- CA-08 (RNF-03): Con la carpeta "vectorstore/" vacía, el comando "python src/indexar_corpus.py" deja el índice con 16 fragmentos en menos de 60 segundos.
+- CA-09 (RNF-04): Al ejecutar "python src/evaluacion_recuperacion.py" sobre las 14 preguntas del conjunto, el recall@3 promedio es de al menos 0,90.
+- CA-10 (RNF-05): Siguiendo solo el README en un equipo limpio, el servicio levantado en el contenedor responde a la pregunta de CA-01 a los 10 minutos o antes desde el inicio.
 
 ## 5. Plan de construcción por hitos
-[PENDIENTE: se completa en el Bloque 34]
+Horas disponibles: 30 h
+Margen de imprevistos: 6 h
+- H1 (4,5 h): Servicio FastAPI con el endpoint de consulta. Cubre: RF-01. Se comprueba con: CA-01.
+- H2 (1 h): Respuestas con fuentes citadas desde el índice docs_dwh. Cubre: RF-02. Se comprueba con: CA-02, CA-03.
+- H3 (2 h): Endpoint de cobertura de documentación de un modelo dbt. Cubre: RF-03. Se comprueba con: CA-04, CA-05.
+- H4 (3 h): Servicio empaquetado en un contenedor Docker que levanta siguiendo el README. Cubre: RNF-05. Se comprueba con: CA-10.
+- H5 (9 h): Pruebas, documentación y ensayo de la defensa. Cubre: RNF-01, RNF-02, RNF-03, RNF-04. Se comprueba con: CA-06, CA-07, CA-08, CA-09.
