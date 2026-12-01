@@ -64,20 +64,15 @@ def responder(pregunta):
 
 
 def cobertura(nombre_modelo):
-    """Cuenta columnas documentadas. Si el modelo no existe, no entrega números (CA-05)."""
-    nombre = nombre_modelo.strip().lower()
-    datos = SCHEMA.get(nombre)
-    if not datos:
-        return {
-            "modelo": nombre, "encontrado": False,
-            "columnas_documentadas": None, "columnas_totales": None, "porcentaje": None,
-            "mensaje": f"No se encontró el modelo '{nombre}' en la documentación del data warehouse.",
-        }
+    """Cuenta columnas documentadas. Devuelve None si el modelo no existe (main.py responde 404)."""
+    datos = SCHEMA.get(nombre_modelo)
+    if datos is None:
+        return None
     total = len(datos["columnas"])
     documentadas = sum(1 for desc in datos["columnas"].values() if desc)
     porcentaje = round(documentadas / total * 100, 1)
     return {
-        "modelo": nombre, "encontrado": True,
+        "modelo": nombre_modelo,
         "columnas_documentadas": documentadas, "columnas_totales": total, "porcentaje": porcentaje,
         "mensaje": f"{documentadas} de {total} columnas documentadas ({porcentaje:g} %).",
     }

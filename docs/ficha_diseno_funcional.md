@@ -38,7 +38,7 @@ Diagrama: docs/diagrama_arquitectura_gate3.png
 - CA-02 (RF-02): Para esa misma pregunta, "fuentes" contiene al menos una entrada que empieza con "schema.yml".
 - CA-03 (RF-02): Ante la pregunta "¿Cuál es el margen de ganancia por ruta?", que la documentación no cubre, la respuesta dice que no tiene información suficiente y no entrega ningún valor de margen.
 - CA-04 (RF-03): Al pedir la cobertura del modelo "dim_routes", el servicio responde 3 de 4 columnas documentadas (75 %).
-- CA-05 (RF-03): Al pedir la cobertura del modelo inexistente "fct_ventas", el servicio responde que no encontró el modelo y no entrega ningún porcentaje.
+- CA-05 (RF-03): Al pedir la cobertura del modelo inexistente "fct_ventas", el servicio responde con estado 404 indicando que no encontró el modelo y no entrega ningún porcentaje.
 - CA-06 (RNF-01): En las 10 consultas de prueba, al menos 9 responden en menos de 90 segundos.
 - CA-07 (RNF-02): Tras ejecutar las 10 consultas de prueba, ninguna línea de "rag_logs.jsonl" contiene el texto completo de una pregunta.
 - CA-08 (RNF-03): Con la carpeta "vectorstore/" vacía, el comando "python src/indexar_corpus.py" deja el índice con 16 fragmentos en menos de 60 segundos.

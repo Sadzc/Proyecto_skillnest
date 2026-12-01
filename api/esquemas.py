@@ -1,9 +1,14 @@
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class Consulta(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
     pregunta: str = Field(
-        description="Pregunta del usuario sobre la documentación del data warehouse, en lenguaje natural.",
+        min_length=3,
+        max_length=500,
+        description="Pregunta del usuario sobre la documentación del data warehouse, "
+                    "en lenguaje natural, entre 3 y 500 caracteres.",
         examples=["¿Qué significa la columna route_id?"],
     )
 
@@ -18,12 +23,20 @@ class Respuesta(BaseModel):
 
 class Cobertura(BaseModel):
     modelo: str = Field(description="Nombre del modelo dbt consultado.")
-    encontrado: bool = Field(description="True si el modelo existe en la documentación del data warehouse.")
-    columnas_documentadas: int | None = Field(
-        description="Columnas del modelo que tienen descripción; null si el modelo no existe."
-    )
-    columnas_totales: int | None = Field(description="Total de columnas del modelo; null si el modelo no existe.")
-    porcentaje: float | None = Field(
-        description="Porcentaje de columnas documentadas (0 a 100); null si el modelo no existe."
-    )
+    columnas_documentadas: int = Field(description="Columnas del modelo que tienen descripción.")
+    columnas_totales: int = Field(description="Total de columnas del modelo.")
+    porcentaje: float = Field(description="Porcentaje de columnas documentadas (0 a 100).")
     mensaje: str = Field(description="Resumen legible del resultado.")
+
+
+class CampoInvalido(BaseModel):
+    campo: str = Field(description="Campo que no cumple la regla.")
+    problema: str = Field(description="Qué regla incumple.")
+
+
+class ErrorRespuesta(BaseModel):
+    codigo: str = Field(description="Código estable del error.")
+    mensaje: str = Field(description="Explicación legible del error.")
+    campos: list[CampoInvalido] | None = Field(
+        default=None, description="Detalle por campo, si aplica."
+    )

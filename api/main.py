@@ -1,20 +1,27 @@
-"""Bloque 35 · Capa HTTP del asistente del DWH. Sin lógica de negocio: valida, llama a logica.py
-y devuelve el modelo de respuesta.
+"""Bloques 35-36 · Capa HTTP del asistente del DWH. Sin lógica de negocio: valida, llama a logica.py
+y devuelve el modelo de respuesta (o el error con formato común de errores.py).
 
 Arranque (desde la raíz del repo):  uvicorn main:app --app-dir api --reload
 """
 
-from fastapi import FastAPI
+from typing import Annotated
+
+from fastapi import FastAPI, HTTPException, Path
 
 import logica
-from esquemas import Cobertura, Consulta, Respuesta
+from errores import registrar
+from esquemas import Cobertura, Consulta, ErrorRespuesta, Respuesta
 
 app = FastAPI(
     title="Asistente de documentación del data warehouse",
-    version="0.1.0",
+    version="0.2.0",
     description="Responde preguntas sobre los modelos dbt citando su fuente, "
                 "y mide la cobertura de documentación de cada modelo.",
 )
+registrar(app)
+
+ERROR_404 = {404: {"model": ErrorRespuesta, "description": "El modelo no existe."}}
+ERROR_422 = {422: {"model": ErrorRespuesta, "description": "Entrada invalida."}}
 
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
@@ -27,6 +34,7 @@ def salud():
     response_model=Respuesta,
     tags=["consultas"],
     summary="Consultar la documentación del DWH",
+    responses=ERROR_422,
 )
 def consultar(consulta: Consulta):
     """Devuelve la respuesta del asistente y los documentos que cita.
@@ -42,7 +50,21 @@ def consultar(consulta: Consulta):
     response_model=Cobertura,
     tags=["modelos"],
     summary="Cobertura de documentación de un modelo dbt",
+    responses={**ERROR_404, **ERROR_422},
 )
-def consultar_cobertura(nombre_modelo: str):
+def consultar_cobertura(
+    nombre_modelo: Annotated[
+        str,
+        Path(
+            pattern=r"^[a-z][a-z0-9_]*$",
+            max_length=100,
+            description="Nombre del modelo dbt: minúsculas, dígitos y guion bajo.",
+            examples=["dim_routes"],
+        ),
+    ],
+):
     """Cuántas columnas del modelo tienen descripción y qué porcentaje representan."""
-    return Cobertura(**logica.cobertura(nombre_modelo))
+    resultado = logica.cobertura(nombre_modelo)
+    if resultado is None:
+        raise HTTPException(404, f"No existe el modelo {nombre_modelo}.")
+    return Cobertura(**resultado)

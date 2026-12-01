@@ -82,9 +82,10 @@ def ca_04():
 
 
 def ca_05():
-    datos = cliente.get("/modelos/fct_ventas/cobertura").json()
-    ok = not datos["encontrado"] and datos["porcentaje"] is None
-    return ok, datos["mensaje"]
+    r = cliente.get("/modelos/fct_ventas/cobertura")
+    datos = r.json()
+    ok = r.status_code == 404 and "porcentaje" not in datos
+    return ok, f"estado {r.status_code}: {datos['mensaje']}"
 
 
 COMPROBACIONES = [
@@ -94,7 +95,7 @@ COMPROBACIONES = [
     ("CA-02", "alguna fuente empieza con schema.yml", ca_02),
     ("CA-03", "margen por ruta: no inventa", ca_03),
     ("CA-04", "cobertura dim_routes 3 de 4 (75 %)", ca_04),
-    ("CA-05", "modelo inexistente sin porcentaje", ca_05),
+    ("CA-05", "modelo inexistente: 404 sin porcentaje", ca_05),
 ]
 
 
