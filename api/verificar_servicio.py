@@ -1,14 +1,14 @@
-"""Bloque 35 · Verifica el servicio contra los criterios de la ficha (CA-01 a CA-05) y su documentación.
-
-Gasta 2 consultas reales a Gemini (CA-01/CA-02 comparten la misma respuesta) + 2 de embeddings.
-"""
-
 import re
+import sys
 import unicodedata
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from main import app
+# main.py vive en la raíz del repo, una carpeta arriba de este archivo.
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+from main import app 
 
 cliente = TestClient(app)
 PREGUNTA = "¿Qué significa la columna route_id?"

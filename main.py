@@ -1,15 +1,20 @@
 """Bloques 35-36 · Capa HTTP del asistente del DWH. Sin lógica de negocio: valida, llama a logica.py
 y devuelve el modelo de respuesta (o el error con formato común de errores.py).
 
-Arranque (desde la raíz del repo):  uvicorn main:app --app-dir api --reload
+Arranque (desde la raíz del repo):  uvicorn main:app --reload
 """
 
+import sys
+from pathlib import Path as RutaArchivo
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
 
-import logica
-from errores import registrar
+# logica.py, errores.py y esquemas.py siguen en api/: se agrega esa carpeta al path.
+sys.path.insert(0, str(RutaArchivo(__file__).resolve().parent / "api"))
+
+import logica  # noqa: E402
+from errores import registrar  # noqa: E402
 from esquemas import Cobertura, Consulta, ErrorRespuesta, Respuesta
 
 app = FastAPI(
