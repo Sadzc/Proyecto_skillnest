@@ -233,7 +233,7 @@ responde en 30 a 150 segundos).
 3. Abre http://127.0.0.1:8080, escribe «¿Qué significa la columna route_id?» y pulsa Consultar: debe
    aparecer una respuesta con la fuente `schema.yml`.
 4. Verificadores, desde la raíz y con el venv activo:
-   - `python api/verificar_stack.py` levanta la composición, ejecuta los 14 casos y la apaga. Termina con
+   - `python api/verificar_stack.py` levanta la composición, ejecuta los 14 casos y la detiene (sin eliminarla). Termina con
      «7 de 7 comprobaciones cumplidas». Sin clave en `.env`, V-01 y V-02 fallan porque llaman a Gemini.
    - `python api/buscar_secretos.py api-clase:0.3` debe terminar con «5 de 5 comprobaciones cumplidas».
    - `python api/verificar_entrega.py` revisa la entrega completa.
@@ -241,10 +241,12 @@ responde en 30 a 150 segundos).
 ## Cómo detener
 
 ```bash
-docker compose -f api/compose.yml down
+docker compose -f api/compose.yml stop
 ```
 
-El índice se conserva en el volumen. Para borrarlo también: `docker compose -f api/compose.yml down -v`.
+Los contenedores `servicio-web` e `interfaz` quedan detenidos, no eliminados: siguen en Docker Desktop y
+`docker compose -f api/compose.yml start` los vuelve a encender. Para eliminarlos: `docker compose -f api/compose.yml down`
+(el índice se conserva en el volumen) y, para borrar también el índice, `down -v`.
 
 ## Problemas frecuentes
 

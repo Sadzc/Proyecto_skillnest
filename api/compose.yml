@@ -2,6 +2,7 @@ name: proyecto-skillnest              # Prefijo para contenedores, red y volumen
 
 services:
   api:
+    container_name: servicio-web      # Nombre que se ve en Docker Desktop
     build:
       context: ..                      # Raiz del repo: la imagen necesita api/ y src/
       dockerfile: api/Dockerfile
@@ -12,9 +13,10 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - vectorstore:/app/vectorstore   # El indice sobrevive a "down" y a "up"
+      - vectorstore:/app/vectorstore   # El indice sobrevive a "stop", "down" y "up"
 
   interfaz:
+    container_name: interfaz
     build: ./interfaz
     image: interfaz-clase:0.1
     environment:

@@ -90,9 +90,9 @@ def casos_pasan():
 
 # STK-7 -----------------------------------------------------------------------
 def baja_limpia():
-    compose("down")
+    compose("stop")
     _, restantes = compose("ps", "-q")
-    return restantes == "", "no queda ningun contenedor del proyecto"
+    return restantes == "", "ningun contenedor en ejecucion (quedan detenidos, no eliminados)"
 
 
 COMPROBACIONES = [
@@ -102,7 +102,7 @@ COMPROBACIONES = [
     ("STK-4", "la API responde", api_responde),
     ("STK-5", "la interfaz llega a la API", interfaz_llega_a_api),
     ("STK-6", "la tabla de casos pasa", casos_pasan),
-    ("STK-7", "se apaga sin dejar restos", baja_limpia),
+    ("STK-7", "se detiene sin dejar nada en ejecucion", baja_limpia),
 ]
 
 
@@ -120,7 +120,7 @@ def ejecutar():
             if i <= 1 and not ok:
                 break
     finally:
-        compose("down")
+        compose("stop")
     total = len(COMPROBACIONES)
     print(f"\n{cumplidas} de {total} comprobaciones cumplidas")
     return cumplidas == total
