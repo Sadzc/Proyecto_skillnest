@@ -13,6 +13,8 @@ from langchain_core.exceptions import (
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from config import ConfiguracionIncompleta
+
 logger = logging.getLogger("api")
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
 
@@ -69,9 +71,16 @@ async def error_modelo(request, exc):
     return respuesta
 
 
+async def sin_configuracion(request, exc):
+    logger.error("falta configuracion en %s %s: %s", request.method, request.url.path, exc)
+    return error(503, "modelo_sin_configurar",
+                 "El servicio no tiene configurada la clave del modelo de IA.")
+
+
 def registrar(app):
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(StarletteHTTPException, error_http)
     for tipo in ERRORES_MODELO:
         app.add_exception_handler(tipo, error_modelo)
+    app.add_exception_handler(ConfiguracionIncompleta, sin_configuracion)
     app.add_exception_handler(Exception, error_interno)

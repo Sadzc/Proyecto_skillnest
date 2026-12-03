@@ -1,20 +1,16 @@
 """Bloques 35-36 · Capa HTTP del asistente del DWH. Sin lógica de negocio: valida, llama a logica.py
 y devuelve el modelo de respuesta (o el error con formato común de errores.py).
 
-Arranque (desde la raíz del repo):  uvicorn main:app --reload
+Arranque (desde la raíz del repo):  uvicorn main:app --app-dir api --reload
 """
 
-import sys
-from pathlib import Path as RutaArchivo
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
 
-# logica.py, errores.py y esquemas.py siguen en api/: se agrega esa carpeta al path.
-sys.path.insert(0, str(RutaArchivo(__file__).resolve().parent / "api"))
-
-import logica  # noqa: E402
-from errores import registrar  # noqa: E402
+import config
+import logica
+from errores import registrar
 from esquemas import Cobertura, Consulta, ErrorRespuesta, Respuesta
 
 app = FastAPI(
@@ -31,7 +27,9 @@ ERROR_422 = {422: {"model": ErrorRespuesta, "description": "Entrada invalida."}}
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    return {"estado": "ok"}
+    """Dice si el servicio tiene clave del modelo, nunca cuál es."""
+    modelo = "configurado" if config.modelo_configurado() else "sin clave"
+    return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
 
 
 @app.post(

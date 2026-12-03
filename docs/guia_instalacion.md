@@ -425,10 +425,10 @@ En `nano`, guarda con `Ctrl + O`, confirma con Enter y sal con `Ctrl + X`.
 La variable que espera el código es:
 
 ```ini
-GEMINI_API_KEY=TU_CLAVE_REAL
+GEMINI_API_KEY=
 ```
 
-Reemplaza `TU_CLAVE_REAL` por tu clave auténtica. Es solo un marcador de ejemplo, no una clave válida. No cambies el nombre `GEMINI_API_KEY`, ya que el código consulta exactamente esa variable.
+Pega tu clave después del `=`, sin comillas ni espacios. No cambies el nombre `GEMINI_API_KEY`, ya que el código consulta exactamente esa variable.
 
 ### 5.3. Obtener y proteger la clave
 

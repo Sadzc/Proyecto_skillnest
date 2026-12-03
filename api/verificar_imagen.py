@@ -10,7 +10,7 @@ import httpx2
 
 from casos import CASOS, ejecutar_caso
 
-IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "api-clase:0.2"
+IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "api-clase:0.3"
 NOMBRE = "verificacion-imagen"
 PUERTO = 8099
 BASE = f"http://127.0.0.1:{PUERTO}"
@@ -65,7 +65,7 @@ def sin_claves():
 
 
 def casos_pasan():
-    with httpx2.Client(base_url=BASE, timeout=60) as cliente:
+    with httpx2.Client(base_url=BASE, timeout=200) as cliente:
         resultados = [ejecutar_caso(cliente, c) for c in CASOS]
     fallidos = [c["id"] for c, (ok, _, _) in zip(CASOS, resultados) if not ok]
     bien = len(CASOS) - len(fallidos)

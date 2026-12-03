@@ -4,6 +4,9 @@ Servicio RAG que responde preguntas sobre la documentación de un data warehouse
 dbt y KPI), **citando la fuente de cada afirmación** y diciendo explícitamente cuando no tiene
 información. Proyecto de la Especialización en Desarrollo con IA Generativa (Skillnest y Accenture).
 
+Además de usarse desde la terminal, el servicio corre como API (FastAPI) con una interfaz web mínima en
+contenedores: las instrucciones están en las secciones «Requisitos» a «Cómo detener», más abajo.
+
 Ejemplos de preguntas: *¿qué significa la columna route_id?*, *¿cómo se calcula el ingreso por
 pasajero?*, *¿qué columna del catálogo de rutas no está documentada?*
 
@@ -37,10 +40,10 @@ source venv/bin/activate          # Windows (PowerShell): .\venv\Scripts\Activat
 python -m pip install -r requirements.txt
 ```
 
-Crea el archivo `.env` en la raíz (puedes copiar `.env.example`) con tu clave:
+Crea el archivo `.env` en la raíz copiando `.env.example`, y pega tu clave después del `=`:
 
 ```ini
-GEMINI_API_KEY=tu_clave
+GEMINI_API_KEY=
 ```
 
 Comprueba que Git no lo sube: `git check-ignore .env` debe imprimir `.env`.
@@ -159,6 +162,11 @@ Autoevaluación con el promedio ponderado: `python src/autoevaluacion_gate2.py`.
 | `src/decision.py`, `src/dataset_tuning.py` | Decisión de personalización y dataset de casos |
 | `src/verificar_entorno.py`, `src/preflight.py` | Chequeos previos sin gastar API |
 | `src/ensayo_gate2.py`, `src/autoevaluacion_gate2.py` | Ensayo funcional y autoevaluación del Gate 2 |
+| `api/main.py`, `api/logica.py`, `api/errores.py`, `api/esquemas.py` | API HTTP (FastAPI): endpoints, lógica y errores con formato común |
+| `api/compose.yml`, `api/Dockerfile` | Composición de la API y la interfaz, y receta de la imagen de la API |
+| `api/interfaz/main.py`, `api/interfaz/Dockerfile` | Interfaz web mínima que consulta la API |
+| `api/config.py`, `api/buscar_secretos.py` | Lectura de variables de entorno y búsqueda de secretos |
+| `api/verificar_stack.py`, `api/verificar_entrega.py` | Verificadores de la composición y de la entrega |
 | `manual_de_usuario.txt` | Manual del asistente (segunda fuente del corpus) |
 | `tests/` | Pruebas con pytest (`test_gate2.py` = criterios no compensables) |
 | `docs/` | Decisiones, registros de ensayos y resultados de evaluación |
@@ -179,10 +187,74 @@ agente con herramientas y aprobación humana (`src/agente_con_herramientas.py`, 
 - `trazas_agente.jsonl` (agente del Bloque 23) guarda el texto de consultas de prueba, sin datos
   personales; el servicio RAG no guarda texto.
 
-## 9. Problemas frecuentes
+## Requisitos
+
+- Docker con Compose. Comprueba con `docker compose version`.
+- Los puertos 8000 (API) y 8080 (interfaz) libres en tu equipo.
+- Una clave de la API de Gemini ([Google AI Studio](https://aistudio.google.com/apikey)). Sin ella la
+  solución arranca, pero las consultas responden un error 503.
+- Opcional, para correr los verificadores: Python 3.10 o superior y las librerías de
+  `requirements.txt` (sección 2).
+
+## Configuración
+
+1. Copia el archivo de ejemplo en la raíz del repositorio: `cp .env.example .env`
+2. Completa los valores en `.env`. Ese archivo no se sube a git.
+
+- `GEMINI_API_KEY` (secreto): clave de la API de Gemini. Puede quedar vacía: la solución arranca y
+  `/salud` informa `"modelo": "sin clave"`; solo fallan las consultas.
+- `ENTORNO` (configuración, no es secreto): `desarrollo` o `produccion`. Si falta, vale `desarrollo`.
+
+La composición lee el `.env` de la raíz. Si lo cambias con la solución en marcha, recrea los contenedores
+con `docker compose -f api/compose.yml up -d`: las variables se fijan al crearlos.
+
+## Cómo arrancar
+
+Desde la raíz del repositorio:
+
+```bash
+docker compose -f api/compose.yml up -d --build
+```
+
+Cuando termine, la solución queda en estas direcciones:
+
+- API y su documentación: http://127.0.0.1:8000/docs
+- Interfaz web: http://127.0.0.1:8080
+
+El índice de documentos (`vectorstore/`) no viene en la imagen: se crea en la primera consulta y queda
+guardado en un volumen de Docker. Esa primera consulta tarda más (indexa 16 fragmentos y luego el modelo
+responde en 30 a 150 segundos).
+
+## Cómo comprobar que funciona
+
+1. `docker compose -f api/compose.yml ps` debe mostrar `api` e `interfaz` en `healthy`.
+2. `curl -s http://127.0.0.1:8000/salud` debe responder
+   `{"estado":"ok","entorno":"desarrollo","modelo":"configurado"}` (con `"sin clave"` si no hay clave).
+3. Abre http://127.0.0.1:8080, escribe «¿Qué significa la columna route_id?» y pulsa Consultar: debe
+   aparecer una respuesta con la fuente `schema.yml`.
+4. Verificadores, desde la raíz y con el venv activo:
+   - `python api/verificar_stack.py` levanta la composición, ejecuta los 14 casos y la apaga. Termina con
+     «7 de 7 comprobaciones cumplidas». Sin clave en `.env`, V-01 y V-02 fallan porque llaman a Gemini.
+   - `python api/buscar_secretos.py api-clase:0.3` debe terminar con «5 de 5 comprobaciones cumplidas».
+   - `python api/verificar_entrega.py` revisa la entrega completa.
+
+## Cómo detener
+
+```bash
+docker compose -f api/compose.yml down
+```
+
+El índice se conserva en el volumen. Para borrarlo también: `docker compose -f api/compose.yml down -v`.
+
+## Problemas frecuentes
 
 | Síntoma | Qué hacer |
 |---|---|
+| `Bind for 0.0.0.0:8000 failed: port is already allocated` | Otro programa usa el puerto. Detenlo o cambia el número de la izquierda en `ports` de `api/compose.yml` |
+| `/salud` dice `"sin clave"` | Es normal si `GEMINI_API_KEY` está vacía en `.env`. Si la definiste, recrea los contenedores con `docker compose -f api/compose.yml up -d` |
+| Las consultas responden 503 `modelo_sin_configurar` | Falta `GEMINI_API_KEY` en `.env` |
+| La interfaz responde 502 `api_no_disponible` | La API no está disponible: mira `docker compose -f api/compose.yml logs api` |
+| La primera consulta tarda mucho | Es esperable: crea el índice y el modelo responde en 30 a 150 segundos |
 | `Falta GEMINI_API_KEY` | Crea `.env` en la raíz con `GEMINI_API_KEY=...` |
 | `ModuleNotFoundError` | Activa el venv y corre `python -m pip install -r requirements.txt` |
 | La respuesta dice que no tiene información para todo | `vectorstore/` vacío o de otra colección: `python src/indexar_corpus.py` |

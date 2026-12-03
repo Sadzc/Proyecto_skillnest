@@ -1,8 +1,7 @@
-import os
 import sys
 from pathlib import Path
 
-from dotenv import load_dotenv
+import config
 
 # El flujo RAG vive en src/ (módulos sin paquete): se agrega esa carpeta al path de importación.
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -42,13 +41,11 @@ def _obtener_recursos():
     """Carga el índice y crea el cliente de Gemini solo en la primera consulta."""
     global _vectorstore, _chat_model
     if _chat_model is None:
-        load_dotenv()
-        if not os.environ.get("GEMINI_API_KEY"):
-            raise RuntimeError('Falta GEMINI_API_KEY. Defínela en tu ".env".')
+        clave = config.clave_modelo()  # sin clave: ConfiguracionIncompleta (errores.py -> 503)
         from langchain_google_genai import ChatGoogleGenerativeAI
 
         _vectorstore = cargar_indice()
-        _chat_model = ChatGoogleGenerativeAI(model=MODELO_LLM)
+        _chat_model = ChatGoogleGenerativeAI(model=MODELO_LLM, google_api_key=clave)
     return _vectorstore, _chat_model
 
 

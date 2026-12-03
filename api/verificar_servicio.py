@@ -5,8 +5,8 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-# main.py vive en la raíz del repo, una carpeta arriba de este archivo.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+# main.py vive en api/, junto a este archivo.
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from main import app 
 

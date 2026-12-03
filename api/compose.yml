@@ -1,0 +1,29 @@
+name: proyecto-skillnest              # Prefijo para contenedores, red y volumen
+
+services:
+  api:
+    build:
+      context: ..                      # Raiz del repo: la imagen necesita api/ y src/
+      dockerfile: api/Dockerfile
+    image: api-clase:0.3
+    env_file:
+      - path: ../.env                  # Secretos: el .env de la raiz (no se sube a git)
+        required: false                # Sin .env el servicio arranca y /salud dice "sin clave"
+    ports:
+      - "8000:8000"
+    volumes:
+      - vectorstore:/app/vectorstore   # El indice sobrevive a "down" y a "up"
+
+  interfaz:
+    build: ./interfaz
+    image: interfaz-clase:0.1
+    environment:
+      API_URL: http://api:8000         # Nombre del servicio, nunca localhost
+    ports:
+      - "8080:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  vectorstore:
