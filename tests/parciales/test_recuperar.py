@@ -1,0 +1,28 @@
+"""Pruebas parciales del componente recuperar (Bloque 39)."""
+
+from src.cadena_b39 import recuperar
+
+
+def test_pregunta_conocida_devuelve_fragmentos():
+    resultado = recuperar("¿Que significa route_id?")
+    assert len(resultado) > 0
+
+
+def test_pregunta_desconocida_devuelve_vacio():
+    resultado = recuperar("xyz nada que ver")
+    assert resultado == []
+
+
+def test_no_distingue_mayusculas():
+    r1 = recuperar("route_id")
+    r2 = recuperar("ROUTE_ID")
+    assert len(r1) == len(r2)
+
+
+def test_contrato_cada_fragmento_tiene_fuente_y_texto():
+    for entrada in ["route_id", "origen", "pasajero", "xyz"]:
+        for f in recuperar(entrada):
+            assert isinstance(f, dict)
+            assert "fuente" in f and isinstance(f["fuente"], str)
+            assert "texto" in f and isinstance(f["texto"], str)
+            assert len(f) == 2
