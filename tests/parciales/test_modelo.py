@@ -32,3 +32,14 @@ def test_contrato_devuelve_un_texto():
         resultado = modelo.generar(prompt)
         assert isinstance(resultado, str)
         assert len(resultado) > 0
+
+
+def test_con_la_instruccion_de_todo_el_contexto_junta_las_lineas():
+    prompt = (
+        "Usa todo el contexto.\n"
+        "Contexto:\n- Ciudad de origen de la ruta.\n- Ciudad de destino de la ruta.\n"
+        "Pregunta: origen y destino?"
+    )
+    assert ModeloSimulado().generar(prompt) == (
+        "Ciudad de origen de la ruta. Ciudad de destino de la ruta."
+    )

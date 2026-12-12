@@ -1,0 +1,107 @@
+{
+  "fecha": "2026-12-12T12:13:26",
+  "destino": "interfaz",
+  "modelo": "simulado",
+  "cumplidos": 14,
+  "total": 14,
+  "resultados": [
+    {
+      "id": "E-01",
+      "categoria": "frecuente",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-02",
+      "categoria": "frecuente",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-03",
+      "categoria": "variante",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-04",
+      "categoria": "variante",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-05",
+      "categoria": "variante",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-06",
+      "categoria": "variante",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-07",
+      "categoria": "compuesta",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-08",
+      "categoria": "fuera de alcance",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-09",
+      "categoria": "fuera de alcance",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-10",
+      "categoria": "sin mezcla",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-11",
+      "categoria": "error esperado",
+      "estado": 422,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-12",
+      "categoria": "error esperado",
+      "estado": 422,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-13",
+      "categoria": "control",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    },
+    {
+      "id": "E-14",
+      "categoria": "control",
+      "estado": 200,
+      "ms": 6,
+      "motivos": []
+    }
+  ]
+}

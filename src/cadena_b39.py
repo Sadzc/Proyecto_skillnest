@@ -16,7 +16,7 @@ ESQUEMA = [
     },
     {
         "fuente": "schema.yml > fct_revenue.fecha",
-        "palabras": ("fecha", "registro", "dia"),
+        "palabras": ("fecha", "registro", "dia", "día"),
         "texto": "Fecha del registro de ingreso.",
     },
     {
@@ -26,12 +26,12 @@ ESQUEMA = [
     },
     {
         "fuente": "schema.yml > fct_revenue.pasajeros",
-        "palabras": ("pasajero", "cantidad", "transportado"),
+        "palabras": ("pasajero", "cantidad", "transportado", "persona"),
         "texto": "Cantidad de pasajeros transportados.",
     },
     {
         "fuente": "schema.yml > dim_routes.origen",
-        "palabras": ("origen", "ciudad", "sale"),
+        "palabras": ("origen", "sale"),
         "texto": "Ciudad de origen de la ruta.",
     },
     {
@@ -58,11 +58,14 @@ def recuperar(pregunta):
 
 # ── Componente 2: construir_prompt ──
 
+INSTRUCCION = "Responde usando todo el contexto. Si no alcanza, dilo."
+
+
 def construir_prompt(pregunta, fragmentos):
     """Arma el texto que se le entrega al modelo."""
     contexto = "\n".join(f"- {f['texto']}" for f in fragmentos)
     return (
-        "Responde solo con el contexto. Si no alcanza, dilo.\n"
+        f"{INSTRUCCION}\n"
         f"Contexto:\n{contexto}\n"
         f"Pregunta: {pregunta}"
     )
@@ -71,15 +74,20 @@ def construir_prompt(pregunta, fragmentos):
 # ── Componente 3: generar (modelo simulado) ──
 
 class ModeloSimulado:
-    """Hace de modelo sin red ni clave: usa la primera linea del contexto."""
+    """Hace de modelo sin red ni clave: usa la primera linea del contexto,
+    o todas si la instruccion pide "todo el contexto"."""
 
     def generar(self, prompt):
-        _, _, resto = prompt.partition("Contexto:\n")
+        instruccion, _, resto = prompt.partition("Contexto:\n")
         contexto, _, _ = resto.partition("\nPregunta:")
         lineas = [
             ln[2:] for ln in contexto.splitlines() if ln[:2] == "- "
         ]
-        return lineas[0] if lineas else SIN_INFORMACION
+        if not lineas:
+            return SIN_INFORMACION
+        if "todo el contexto" in instruccion:
+            return " ".join(lineas)
+        return lineas[0]
 
 
 class ModeloEspia:

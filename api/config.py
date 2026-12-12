@@ -34,3 +34,18 @@ def clave_modelo():
     if not clave:
         raise ConfiguracionIncompleta("Falta la variable de entorno GEMINI_API_KEY.")
     return clave
+
+
+MODOS_MODELO = ("real", "simulado")
+
+
+def modo_modelo():
+    """Bloque 40 · "simulado" usa la cadena de src/cadena_b39.py (sin red ni clave); por omisión "real".
+
+    Un valor desconocido falla en vez de caer en silencio a un modo: así un error de tipeo
+    (por ejemplo "simulada") no gasta cuota de Gemini ni hace pasar datos simulados por reales.
+    """
+    modo = os.environ.get("MODO_MODELO", "real").strip().lower()
+    if modo not in MODOS_MODELO:
+        raise ConfiguracionIncompleta("MODO_MODELO debe ser 'real' o 'simulado'.")
+    return modo

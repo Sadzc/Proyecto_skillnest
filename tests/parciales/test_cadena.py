@@ -43,3 +43,9 @@ def test_ejecutar_pregunta_desconocida():
     texto, fuentes = ejecutar("xyz nada")
     assert "No encuentro" in texto
     assert fuentes == []
+
+
+def test_una_pregunta_compuesta_recibe_las_dos_respuestas():
+    texto, fuentes = ejecutar("¿Qué significan origen y destino?")
+    assert "Ciudad de origen" in texto
+    assert "Ciudad de destino" in texto

@@ -27,8 +27,11 @@ ERROR_422 = {422: {"model": ErrorRespuesta, "description": "Entrada invalida."}}
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    """Dice si el servicio tiene clave del modelo, nunca cuál es."""
-    modelo = "configurado" if config.modelo_configurado() else "sin clave"
+    """Dice si el servicio tiene clave del modelo (nunca cuál es) o si usa el modelo simulado."""
+    if config.modo_modelo() == "simulado":
+        modelo = "simulado"
+    else:
+        modelo = "configurado" if config.modelo_configurado() else "sin clave"
     return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
 
 

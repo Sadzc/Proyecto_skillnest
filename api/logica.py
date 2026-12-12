@@ -1,17 +1,18 @@
 import sys
+import uuid
 from pathlib import Path
 
 import config
 
-# El flujo RAG vive en src/ (módulos sin paquete): se agrega esa carpeta al path de importación.
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+RAIZ = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(RAIZ / "src"))
+sys.path.append(str(RAIZ))
 
 from recuperacion import MODELO_LLM
 from servicio_rag import CITA_INVALIDA, cargar_indice
 from servicio_rag import responder as responder_rag
 
 # Simulación del schema.yml del DWH. Es la misma que usa agente_con_herramientas.py
-# (ese módulo no se puede importar aquí porque exige GEMINI_API_KEY al cargarse).
 SCHEMA = {
     "fct_revenue": {
         "descripcion": "Tabla de hechos con los ingresos diarios por ruta.",
@@ -49,8 +50,18 @@ def _obtener_recursos():
     return _vectorstore, _chat_model
 
 
+def _responder_simulado(pregunta):
+    """Bloque 40 · Cadena con datos simulados: sin Gemini, sin vectorstore y sin escribir en rag_logs.jsonl."""
+    from src.cadena_b39 import ejecutar
+
+    texto, fuentes = ejecutar(pregunta)
+    return texto, fuentes, f"sim-{uuid.uuid4().hex[:12]}"
+
+
 def responder(pregunta):
     """Devuelve (texto, fuentes, trace_id). Las fuentes son solo las citas válidas, sin repetir."""
+    if config.modo_modelo() == "simulado":
+        return _responder_simulado(pregunta)
     vectorstore, chat_model = _obtener_recursos()
     resultado = responder_rag(pregunta, vectorstore, chat_model)
     fuentes = []

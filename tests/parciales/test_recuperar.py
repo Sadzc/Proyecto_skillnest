@@ -26,3 +26,18 @@ def test_contrato_cada_fragmento_tiene_fuente_y_texto():
             assert "fuente" in f and isinstance(f["fuente"], str)
             assert "texto" in f and isinstance(f["texto"], str)
             assert len(f) == 2
+
+
+def test_dia_con_tilde_trae_la_fecha():
+    textos = [f["texto"] for f in recuperar("¿Qué día se registró?")]
+    assert textos == ["Fecha del registro de ingreso."]
+
+
+def test_ciudad_de_destino_no_trae_el_origen():
+    textos = [f["texto"] for f in recuperar("¿Cuál es la ciudad de destino?")]
+    assert textos == ["Ciudad de destino de la ruta."]
+
+
+def test_personas_trae_pasajeros():
+    textos = [f["texto"] for f in recuperar("¿Cuántas personas viajaron?")]
+    assert textos == ["Cantidad de pasajeros transportados."]
