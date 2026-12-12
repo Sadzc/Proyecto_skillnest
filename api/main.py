@@ -1,7 +1,6 @@
 """Bloques 35-36 · Capa HTTP del asistente del DWH. Sin lógica de negocio: valida, llama a logica.py
 y devuelve el modelo de respuesta (o el error con formato común de errores.py).
 
-Arranque (desde la raíz del repo):  uvicorn main:app --app-dir api --reload
 """
 
 from typing import Annotated
@@ -25,9 +24,17 @@ registrar(app)
 
 ERROR_404 = {404: {"model": ErrorRespuesta, "description": "El modelo no existe."}}
 ERROR_422 = {422: {"model": ErrorRespuesta, "description": "Entrada invalida."}}
+# Bloque 45 - Fallas del modelo que errores.py ya devuelve y el contrato no declaraba.
+ERRORES_MODELO = {
+    500: {"model": ErrorRespuesta, "description": "Error interno o credencial del modelo no valida."},
+    502: {"model": ErrorRespuesta, "description": "No se pudo conectar con el modelo."},
+    503: {"model": ErrorRespuesta, "description": "Modelo no disponible o sin cuota."},
+    504: {"model": ErrorRespuesta, "description": "El modelo no respondio a tiempo."},
+}
+SIN_MODELO = {503: {"description": "No hay un modelo disponible."}}
 
 
-@app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
+@app.get("/salud", tags=["sistema"], summary="Comprobar el servicio", responses=SIN_MODELO)
 def salud():
     """Dice si el servicio tiene clave del modelo (nunca cuál es) o si usa el modelo simulado,
     y qué modelo responderá en realidad ("modelo_activo": simulado, real, respaldo o ninguno)."""
@@ -53,7 +60,7 @@ def salud():
     response_model=Respuesta,
     tags=["consultas"],
     summary="Consultar la documentación del DWH",
-    responses=ERROR_422,
+    responses={**ERROR_422, **ERRORES_MODELO},
 )
 def consultar(consulta: Consulta):
     """Devuelve la respuesta del asistente y los documentos que cita.

@@ -159,6 +159,8 @@ huellas, no el texto de la pregunta.
 
 ## Decisiones técnicas
 
+El detalle de cada una, con lo que se descartó y lo que cuesta, está en `docs/decisiones.md`.
+
 - **D-01 · RAG en vez de ajuste fino.** La documentación cambia y cada respuesta debe citar su
   fuente. Cuesta mantener un índice y reindexar cuando cambia (`docs/decision_personalizacion.md`).
 - **D-02 · Modelo real por omisión.** El asistente existe para responder con Gemini e índice; el modo
@@ -170,20 +172,45 @@ huellas, no el texto de la pregunta.
   solo prompt no basta. Las reglas son patrones fijos y pueden fallar en ambos sentidos.
 - **D-05 · Dos contenedores.** La interfaz solo llama a la API y no recibe la clave. Cuesta una imagen
   más y esperar a que la API esté sana.
+- **D-06 · Referencia de la API generada.** `docs/api.md` sale de ejecutar ejemplos contra el
+  servicio y un comando avisa si está viejo. Los ejemplos corren en modo simulado.
 
 ## Limitaciones conocidas
 
+Las verificadas, con su origen, efecto y decisión, están en `docs/limitaciones.md`:
+
+- **LIM-01.** El modo simulado no distingue el sentido: «¿Cuál es el margen de ganancia por ruta?»
+  recibe la descripción de `route_id` (escenario MP-08 de `docs/matriz_modelo.md`).
+- **LIM-03.** El filtro de inyección no detecta una orden disfrazada con guiones.
+- **LIM-04.** No detecta una afirmación agregada a una respuesta correcta.
+- **LIM-05.** No detecta cifras escritas en letras.
+
+Otras condiciones conocidas:
+
 - El corpus es chico y está escrito a mano; todavía no lee `schema.yml` reales de dbt.
 - Con k=3 y un solo fragmento relevante por pregunta, la precisión@3 máxima posible es 0,33.
-- El filtro de inyección usa patrones fijos: una inyección redactada de otra forma puede pasar.
 - La comprobación de fundamentación solo se aplica en la cadena simulada (`docs/matriz_riesgos.md`,
   riesgo R-06).
-- El modo simulado no distingue el sentido: «¿Cuál es el margen de ganancia por ruta?» contiene
-  «ruta» y recibe la descripción de `route_id` (escenario MP-08 de `docs/matriz_modelo.md`).
 - El respaldo solo cubre la falta de clave; una cuota agotada responde 503.
 - La supervisión usa `InMemorySaver`: una aprobación pendiente se pierde al reiniciar.
 - La cuota diaria del plan gratuito de Gemini es limitada.
 - `trazas_agente.jsonl` guarda el texto de consultas de prueba del agente, sin datos personales.
+
+## Referencia de la API y entrega
+
+La referencia con ejemplos ejecutados está en `docs/api.md`. Para regenerarla y comprobarla, y
+verificar la documentación:
+
+```bash
+python -m src.documentacion.generar_api_md
+python -m src.documentacion.generar_api_md --comprobar
+python -m src.documentacion.verificar_decisiones
+python -m src.documentacion.verificar_transferencia
+```
+
+El último falla mientras la prueba de transferencia (`docs/prueba_transferencia.md`) siga pendiente.
+En Windows PowerShell usa `curl.exe` en vez de `curl`, o los ejemplos en Python de `docs/api.md`.
+Solo existen los modelos `fct_revenue` y `dim_routes`.
 
 ## Evidencia del Gate 2
 
