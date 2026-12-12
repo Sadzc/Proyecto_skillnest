@@ -1,11 +1,6 @@
 """Bloque 40 · Ejecuta los escenarios de extremo a extremo contra la solución levantada.
 
-Recorre el mismo camino que un usuario: interfaz (8080) -> API (8000) -> cadena.
-Usa el modelo simulado: si la API no informa "simulado", se detiene para no gastar cuota.
-
-Uso (desde la raíz del repo):
-    python -m src.e2e.ejecutar_escenarios [--destino interfaz|api] [--dos-veces]
-                                      [--guardar] [--permitir-real]
+Recorre el mismo camino que un usuario: interfaz (8080) -> API (8000) -> cadena
 """
 
 import json
@@ -110,10 +105,12 @@ def firma(resultados):
 
 
 def modo_de_la_api():
-    """Valor de "modelo" en /salud de la API, o None si no responde con un JSON válido."""
+    """Bloque 41 · "modelo_activo" de /salud de la API (simulado, real o respaldo), o "modelo"
+    si la API es anterior y no lo informa. None si no responde con un JSON válido."""
     try:
         r = httpx2.get(DESTINOS["api"] + "/salud", timeout=5)
-        return r.json().get("modelo")
+        datos = r.json()
+        return datos.get("modelo_activo", datos.get("modelo"))
     except (httpx2.HTTPError, ValueError, AttributeError):
         return None
 
@@ -147,8 +144,8 @@ if __name__ == "__main__":
         sys.exit(2)
 
     modo = modo_de_la_api()
-    if modo not in ("simulado", None) and "--permitir-real" not in sys.argv:
-        print(f"La API informa modelo={modo!r}, no 'simulado': cada escenario llamaria a Gemini.")
+    if modo not in ("simulado", "respaldo", None) and "--permitir-real" not in sys.argv:
+        print(f"La API informa modelo_activo={modo!r}, no 'simulado' ni 'respaldo': cada escenario llamaria a Gemini.")
         print("Levanta en modo simulado:")
         print("  MODO_MODELO=simulado docker compose -f api/compose.yml up -d --build --wait")
         print("o agrega --permitir-real si de verdad quieres usar el modelo real.")

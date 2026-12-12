@@ -36,6 +36,11 @@ def clave_modelo():
     return clave
 
 
+def respaldo_permitido():
+    """Bloque 41 · Si está en "1", MODO_MODELO=real sin clave usa la cadena simulada en vez de fallar."""
+    return os.environ.get("PERMITIR_RESPALDO", "0") == "1"
+
+
 MODOS_MODELO = ("real", "simulado")
 
 

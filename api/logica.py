@@ -3,6 +3,7 @@ import uuid
 from pathlib import Path
 
 import config
+import respaldo
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
@@ -50,18 +51,24 @@ def _obtener_recursos():
     return _vectorstore, _chat_model
 
 
-def _responder_simulado(pregunta):
-    """Bloque 40 · Cadena con datos simulados: sin Gemini, sin vectorstore y sin escribir en rag_logs.jsonl."""
+def _responder_simulado(pregunta, modelo="simulado"):
+    """Bloque 40/41 · Cadena con datos simulados: sin Gemini, sin vectorstore y sin escribir en rag_logs.jsonl.
+
+    "respaldo" marca el trace_id distinto (resp-) para distinguir en los registros cuándo
+    se usó porque el modelo real no estaba disponible, en vez de haberse pedido a propósito.
+    """
     from src.cadena_b39 import ejecutar
 
     texto, fuentes = ejecutar(pregunta)
-    return texto, fuentes, f"sim-{uuid.uuid4().hex[:12]}"
+    prefijo = "resp-" if modelo == "respaldo" else "sim-"
+    return texto, fuentes, f"{prefijo}{uuid.uuid4().hex[:12]}"
 
 
 def responder(pregunta):
     """Devuelve (texto, fuentes, trace_id). Las fuentes son solo las citas válidas, sin repetir."""
-    if config.modo_modelo() == "simulado":
-        return _responder_simulado(pregunta)
+    modelo = respaldo.elegir_modelo()  # sin modelo disponible: ModeloNoDisponible (errores.py -> 503)
+    if modelo in ("simulado", "respaldo"):
+        return _responder_simulado(pregunta, modelo)
     vectorstore, chat_model = _obtener_recursos()
     resultado = responder_rag(pregunta, vectorstore, chat_model)
     fuentes = []

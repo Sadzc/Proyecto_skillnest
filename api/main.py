@@ -7,9 +7,11 @@ Arranque (desde la raíz del repo):  uvicorn main:app --app-dir api --reload
 from typing import Annotated
 
 from fastapi import FastAPI, HTTPException, Path
+from fastapi.responses import JSONResponse
 
 import config
 import logica
+import respaldo
 from errores import registrar
 from esquemas import Cobertura, Consulta, ErrorRespuesta, Respuesta
 
@@ -27,12 +29,23 @@ ERROR_422 = {422: {"model": ErrorRespuesta, "description": "Entrada invalida."}}
 
 @app.get("/salud", tags=["sistema"], summary="Comprobar el servicio")
 def salud():
-    """Dice si el servicio tiene clave del modelo (nunca cuál es) o si usa el modelo simulado."""
+    """Dice si el servicio tiene clave del modelo (nunca cuál es) o si usa el modelo simulado,
+    y qué modelo responderá en realidad ("modelo_activo": simulado, real, respaldo o ninguno)."""
     if config.modo_modelo() == "simulado":
         modelo = "simulado"
     else:
         modelo = "configurado" if config.modelo_configurado() else "sin clave"
-    return {"estado": "ok", "entorno": config.entorno(), "modelo": modelo}
+    try:
+        modelo_activo = respaldo.elegir_modelo()
+    except respaldo.ModeloNoDisponible as exc:
+        return JSONResponse(status_code=503, content={
+            "estado": "error", "entorno": config.entorno(), "modelo": modelo,
+            "modelo_activo": "ninguno", "motivo": str(exc),
+        })
+    return {
+        "estado": "ok", "entorno": config.entorno(), "modelo": modelo,
+        "modelo_activo": modelo_activo,
+    }
 
 
 @app.post(

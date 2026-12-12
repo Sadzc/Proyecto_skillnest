@@ -6,12 +6,13 @@ services:
     build:
       context: ..                      # Raiz del repo: la imagen necesita api/ y src/
       dockerfile: api/Dockerfile
-    image: api-clase:0.3
+    image: api-clase:0.4
     env_file:
-      - path: ../.env                 
-        required: false                
+      - path: ../.env
+        required: false
     environment:
-      MODO_MODELO: ${MODO_MODELO:-real}   
+      MODO_MODELO: ${MODO_MODELO:-real}
+      PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
     ports:
       - "8000:8000"
     volumes:

@@ -66,11 +66,11 @@ def interfaz_llega_a_api():
     r = httpx2.get(
         INTERFAZ + "/preguntar", params={"texto": PREGUNTA}, timeout=200
     )
-    # Con clave: 200 con "fuentes". Sin clave: 503 modelo_sin_configurar.
+    # Con clave (o PERMITIR_RESPALDO=1): 200 con "fuentes". Sin clave y sin respaldo: 503 modelo_no_disponible.
     # Se acepta 503 para no bloquear la verificación cuando no hay clave.
     if r.status_code == 503:
         datos = r.json()
-        if datos.get("codigo") == "modelo_sin_configurar":
+        if datos.get("codigo") == "modelo_no_disponible":
             return True, f"sin clave configurada (503 esperado): {r.text[:80]}"
     ok = r.status_code == 200 and "fuentes" in r.json()
     return ok, f"estado {r.status_code}: {r.text[:80]}"

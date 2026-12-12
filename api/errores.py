@@ -14,6 +14,7 @@ from langchain_core.exceptions import (
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from config import ConfiguracionIncompleta
+from respaldo import ModeloNoDisponible
 
 logger = logging.getLogger("api")
 CODIGOS = {404: "no_encontrado", 405: "metodo_no_permitido"}
@@ -79,10 +80,17 @@ async def sin_configuracion(request, exc):
                  "El servicio no tiene configurada la clave del modelo de IA.")
 
 
+async def modelo_no_disponible(request, exc):
+    # Nunca repite el valor de una clave: solo el motivo fijo de respaldo.motivo_real_no_disponible().
+    logger.error("sin modelo disponible en %s %s: %s", request.method, request.url.path, exc)
+    return error(503, "modelo_no_disponible", f"El modelo no esta disponible: {exc}.")
+
+
 def registrar(app):
     app.add_exception_handler(RequestValidationError, entrada_invalida)
     app.add_exception_handler(StarletteHTTPException, error_http)
     for tipo in ERRORES_MODELO:
         app.add_exception_handler(tipo, error_modelo)
     app.add_exception_handler(ConfiguracionIncompleta, sin_configuracion)
+    app.add_exception_handler(ModeloNoDisponible, modelo_no_disponible)
     app.add_exception_handler(Exception, error_interno)
