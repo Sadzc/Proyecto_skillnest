@@ -1,9 +1,12 @@
+import logging
 import sys
 import uuid
 from pathlib import Path
 
 import config
 import respaldo
+
+logger = logging.getLogger("api")
 
 RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ / "src"))
@@ -12,6 +15,7 @@ sys.path.append(str(RAIZ))
 from recuperacion import MODELO_LLM
 from servicio_rag import CITA_INVALIDA, cargar_indice
 from servicio_rag import responder as responder_rag
+from src import seguridad
 
 # Simulación del schema.yml del DWH. Es la misma que usa agente_con_herramientas.py
 SCHEMA = {
@@ -65,17 +69,28 @@ def _responder_simulado(pregunta, modelo="simulado"):
 
 
 def responder(pregunta):
-    """Devuelve (texto, fuentes, trace_id). Las fuentes son solo las citas válidas, sin repetir."""
+    """Devuelve (texto, fuentes, trace_id). Las fuentes son solo las citas válidas, sin repetir.
+
+    Bloque 43: registra la longitud de la pregunta y cuántas fuentes tuvo, nunca su texto.
+    """
     modelo = respaldo.elegir_modelo()  # sin modelo disponible: ModeloNoDisponible (errores.py -> 503)
     if modelo in ("simulado", "respaldo"):
-        return _responder_simulado(pregunta, modelo)
-    vectorstore, chat_model = _obtener_recursos()
-    resultado = responder_rag(pregunta, vectorstore, chat_model)
-    fuentes = []
-    for fuente in resultado["fuentes"].values():
-        if fuente != CITA_INVALIDA and fuente not in fuentes:
-            fuentes.append(fuente)
-    return resultado["respuesta"], fuentes, resultado["trace_id"]
+        texto, fuentes, trace_id = _responder_simulado(pregunta, modelo)
+    elif regla := seguridad.detectar_inyeccion(pregunta):
+        # Modo real: la pregunta no pasa por src/cadena_b39.py, se filtra aqui antes de gastar cuota.
+        logger.warning("pregunta rechazada regla=%s longitud=%d", regla, len(pregunta))
+        texto, fuentes, trace_id = seguridad.RECHAZO, [], f"rech-{uuid.uuid4().hex[:12]}"
+    else:
+        vectorstore, chat_model = _obtener_recursos()
+        resultado = responder_rag(pregunta, vectorstore, chat_model)
+        fuentes = []
+        for fuente in resultado["fuentes"].values():
+            if fuente != CITA_INVALIDA and fuente not in fuentes:
+                fuentes.append(fuente)
+        texto = seguridad.limpiar_salida(resultado["respuesta"])
+        trace_id = resultado["trace_id"]
+    logger.info("consulta atendida longitud=%d fuentes=%d", len(pregunta), len(fuentes))
+    return texto, fuentes, trace_id
 
 
 def cobertura(nombre_modelo):

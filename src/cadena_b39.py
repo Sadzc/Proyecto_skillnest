@@ -4,9 +4,13 @@ Cada componente tiene entrada y salida definidas. Se prueban por separado
 sin red, sin clave y sin Docker. El ModeloSimulado reemplaza a Gemini.
 """
 
+import logging
 import unicodedata
 
+from src import fundamentacion, seguridad
 from src.contratos import Fragmento, exigir
+
+logger = logging.getLogger("cadena")
 
 # ── Datos del esquema del DWH (misma fuente que api/logica.py) ──
 
@@ -122,12 +126,35 @@ def empaquetar(texto, fragmentos):
 
 # ── Cadena completa ──
 
+def sin_fragmentos_sospechosos(fragmentos):
+    """Descarta los fragmentos que traen ordenes como datos."""
+    limpios = []
+    for f in fragmentos:
+        regla = seguridad.detectar_inyeccion(f["texto"])
+        if regla:
+            logger.warning("fragmento descartado regla=%s", regla)
+        else:
+            limpios.append(f)
+    return limpios
+
+
 def ejecutar(pregunta, modelo=None):
-    """Ejecuta la cadena completa: recuperar -> prompt -> generar -> empaquetar."""
+    """Ejecuta la cadena completa con tres puntos de control: la pregunta, los fragmentos y la salida."""
     modelo = modelo or ModeloSimulado()
+    regla = seguridad.detectar_inyeccion(pregunta)
+    if regla:
+        logger.warning("pregunta rechazada regla=%s longitud=%d", regla, len(pregunta))
+        return seguridad.RECHAZO, []
     fragmentos = recuperar(pregunta)
     exigir(list[Fragmento], fragmentos, "recuperar")
+    fragmentos = sin_fragmentos_sospechosos(fragmentos)
     prompt = construir_prompt(pregunta, fragmentos)
     texto = modelo.generar(prompt)
     exigir(str, texto, "generar")
+    texto = seguridad.limpiar_salida(texto, internos=[INSTRUCCION])
+    problemas = fundamentacion.problemas_de_respaldo(texto, fragmentos, SIN_INFORMACION)
+    if problemas:
+        codigos = ",".join(codigo for codigo, _ in problemas)
+        logger.warning("respuesta sin respaldo codigos=%s", codigos)
+        return SIN_INFORMACION, []
     return empaquetar(texto, fragmentos)
