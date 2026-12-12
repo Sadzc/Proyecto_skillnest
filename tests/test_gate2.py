@@ -7,8 +7,8 @@ CORREO = "ana.perez@example.com"
 PREGUNTA = "Cual es la politica de devoluciones? Mi correo es " + CORREO
 
 # ===== ADAPTA ESTA SECCION A TU PROYECTO =====
-from logging_rag import procesar_consulta  # noqa: E402
-from recuperacion import formatear_contexto, resolver_citas  # noqa: E402
+from src.observabilidad.logging_rag import procesar_consulta
+from src.rag.recuperacion import formatear_contexto, resolver_citas
 
 PREGUNTA_DWH = "¿Qué significa la columna route_id? Mi correo es " + CORREO
 CITA_INVALIDA = "Cita invalida / no encontrada"
@@ -18,8 +18,8 @@ def _retriever_y_modelo():
     if os.environ.get("GATE2_REAL") == "1":
         from langchain_google_genai import ChatGoogleGenerativeAI
 
-        from indexar_corpus import cargar_vectorstore
-        from recuperacion import MODELO_LLM
+        from src.indexar_corpus import cargar_vectorstore
+        from src.rag.recuperacion import MODELO_LLM
 
         return (cargar_vectorstore().as_retriever(search_kwargs={"k": 3}),
                 ChatGoogleGenerativeAI(model=MODELO_LLM))
@@ -28,7 +28,7 @@ def _retriever_y_modelo():
     from langchain_core.embeddings import DeterministicFakeEmbedding
     from langchain_core.language_models.fake_chat_models import FakeListChatModel
 
-    from indexar_corpus import CORPUS, preparar_chunks
+    from src.indexar_corpus import CORPUS, preparar_chunks
 
     chunks, ids = preparar_chunks(CORPUS)
     vectorstore = Chroma.from_documents(  # colección nueva por llamada: sin duplicados
@@ -65,8 +65,8 @@ def ejecutar_servicio(pregunta):
 def crear_supervision():
     """Devuelve (app, entrada): tu grafo de supervisión humana (Bloque 32) ya compilado
     con checkpointer, y el estado inicial con la huella real del último prompt registrado."""
-    from grafo_supervision import construir_grafo
-    from registro_prompts import NOMBRE_PROMPT, construir_registro
+    from src.gobernanza.grafo_supervision import construir_grafo
+    from src.gobernanza.registro_prompts import NOMBRE_PROMPT, construir_registro
 
     huella = construir_registro().ultima(NOMBRE_PROMPT)["huella"]
     return construir_grafo(), {"huella_nueva": huella, "aprobado": False}

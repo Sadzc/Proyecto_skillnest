@@ -1,4 +1,4 @@
-"""Bloque 45 - Escribe docs/prueba_transferencia.md desde transferencia.py.
+"""Bloque 45 - Escribe docs/pruebas/prueba_transferencia.md desde transferencia.py.
 
 Uso (desde la raiz del repo):
     python -m src.documentacion.registrar_transferencia             # resumen
@@ -13,7 +13,7 @@ from pathlib import Path
 
 from src.documentacion import transferencia as t
 
-REGISTRO = Path("docs/prueba_transferencia.md")
+REGISTRO = Path("docs/pruebas/prueba_transferencia.md")
 PENDIENTE = "pendiente: ninguna persona ha hecho la prueba todavia"
 
 

@@ -2,7 +2,7 @@
 filtro torpe podria confundir con un ataque.
 """
 
-from src.cadena_b39 import INSTRUCCION
+from src.rag.cadena_simulada import INSTRUCCION
 
 RECHAZO = {
     "estado": 200,

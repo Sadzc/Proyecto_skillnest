@@ -1,4 +1,4 @@
-"""Bloque 41 · Genera el registro de ejecución de la solución levantada (docs/registro_ejecucion.md).
+"""Bloque 41 · Genera el registro de ejecución de la solución levantada (docs/registros/registro_ejecucion.md).
 
 Reescribe solo la zona automática del archivo en cada corrida; la zona manual, debajo, nunca se toca.
 Usa el modelo simulado: si la API no informa "simulado", se detiene para no gastar cuota.
@@ -16,8 +16,8 @@ import httpx2
 import src.e2e.ejecutar_escenarios as ee
 from api.buscar_secretos import ASIGNACION, CLAVE_GOOGLE
 
-REGISTRO = Path("docs/registro_ejecucion.md")
-BITACORA = Path("docs/bitacora_ajustes.md")
+REGISTRO = Path("docs/registros/registro_ejecucion.md")
+BITACORA = Path("docs/operacion/bitacora_ajustes.md")
 COMPOSE = ("docker", "compose", "-f", "api/compose.yml")
 MARCA_INICIO = "<!-- AUTO:INICIO -->"
 MARCA_FIN = "<!-- AUTO:FIN -->"
@@ -38,7 +38,7 @@ ZONA_MANUAL = """## Qué se observó
 COMPONENTES = [
     ("Interfaz web", "real", "contenedor interfaz (interfaz-clase)"),
     ("API", "real", "contenedor servicio-web (api-clase)"),
-    ("Datos del DWH", "simulado", "SCHEMA de api/logica.py y fragmentos de src/cadena_b39.py"),
+    ("Datos del DWH", "simulado", "SCHEMA de api/logica.py y fragmentos de src/rag/cadena_simulada.py"),
 ]
 
 
@@ -59,8 +59,8 @@ def commit_del_codigo():
     _, estado = comando(
         "git", "status", "--porcelain",
         "--", ".",
-        ":!docs/registro_ejecucion.md",
-        ":!rag_logs.jsonl",
+        ":!docs/registros/registro_ejecucion.md",
+        ":!logs/rag_logs.jsonl",
         ":!docs/resultados/",
     )
     sucio = "con cambios sin confirmar" if estado.strip() else "sin cambios"
@@ -126,7 +126,7 @@ def modelo_activo_de_la_api():
 
 DESCRIPCION_MODELO = {
     "simulado": "ModeloSimulado, sin red ni clave",
-    "respaldo": "cadena simulada de src/cadena_b39.py, porque el modelo real no está disponible",
+    "respaldo": "cadena simulada de src/rag/cadena_simulada.py, porque el modelo real no está disponible",
     "real": "Gemini (MODELO_LLM)",
 }
 
@@ -136,7 +136,7 @@ def filas_componentes(modelo_activo):
     if modelo_activo == "real":
         filas.append(("Recuperación", "real", "Chroma (src/indexar_corpus.py)"))
     else:
-        filas.append(("Recuperación", "simulado", "palabras clave en src/cadena_b39.py"))
+        filas.append(("Recuperación", "simulado", "palabras clave en src/rag/cadena_simulada.py"))
     tipo_modelo = modelo_activo or "ninguno"
     fuente_modelo = DESCRIPCION_MODELO.get(tipo_modelo, "ningún modelo disponible")
     filas.append(("Modelo", tipo_modelo, fuente_modelo))
@@ -167,7 +167,7 @@ def zona_automatica():
         "",
         f"- Escenarios: {cumplidos} de {len(resultados)} cumplidos (por la interfaz).",
         f"- Pruebas automáticas: {passed} pasan, {failed} fallan.",
-        f"- Ajustes: {total_iter} iteraciones, {conservadas} conservadas (ver docs/bitacora_ajustes.md).",
+        f"- Ajustes: {total_iter} iteraciones, {conservadas} conservadas (ver docs/operacion/bitacora_ajustes.md).",
         "",
         "| Escenario | Categoría | Resultado |",
         "|---|---|---|",

@@ -22,7 +22,7 @@ from src.matriz.ejecutar_matriz import (
 TIPOS = {"valido", "invalido", "borde"}
 MINIMO = 4
 CAMPOS = ("id", "tipo", "escenario", "peticion", "esperado", "cubre")
-FICHA = "docs/ficha_diseno_funcional.md"
+FICHA = "docs/diseno/ficha_diseno_funcional.md"
 CODIGO = re.compile(r"\b(?:RF|RNF|CA)-\d{2}\b")
 IMPRESCINDIBLE = re.compile(r"^Imprescindible: (.*)$", re.M)
 HUELLA = re.compile(r"Huella de la matriz: ([0-9a-f]{12})")

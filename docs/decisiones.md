@@ -9,7 +9,7 @@ reemplazada y se crea otra.
 - **Estado:** vigente
 - **Contexto:** La documentación del data warehouse cambia y cada respuesta debe citar su fuente.
 - **Decisión:** Se recuperan fragmentos del corpus y el modelo responde a partir de ellos
-  (docs/decision_personalizacion.md).
+  (docs/diseno/decision_personalizacion.md).
 - **Alternativas descartadas:** PEFT y ajuste fino completo: hay 12 ejemplos etiquetados, muy pocos,
   y cada cambio de la documentación exigiría reentrenar.
 - **Costo:** Hay que mantener un índice y volver a indexar cuando cambia el corpus.

@@ -14,7 +14,7 @@ import httpx2
 import src.e2e.ejecutar_escenarios as ee
 from src.e2e.escenarios import ESCENARIOS
 
-BITACORA = Path("docs/bitacora_ajustes.md")
+BITACORA = Path("docs/operacion/bitacora_ajustes.md")
 COLUMNAS = [
     "Iteración",
     "Qué falló",

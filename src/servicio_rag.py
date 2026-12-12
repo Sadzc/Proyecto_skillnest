@@ -16,10 +16,10 @@ import time
 from dotenv import load_dotenv
 from langchain_core.callbacks import BaseCallbackHandler
 
-from indexar_corpus import cargar_vectorstore, indexar_corpus
-from logging_rag import detectar_inyeccion, logger, procesar_consulta, trace_id_var
-from recuperacion import MODELO_LLM, formatear_contexto, resolver_citas
-from registro_rag import calcular_costo
+from src.indexar_corpus import cargar_vectorstore, indexar_corpus
+from src.observabilidad.logging_rag import detectar_inyeccion, logger, procesar_consulta, trace_id_var
+from src.rag.recuperacion import MODELO_LLM, formatear_contexto, resolver_citas
+from src.observabilidad.registro_rag import calcular_costo
 
 CITA_INVALIDA = "Cita invalida / no encontrada"
 K = 3
@@ -100,8 +100,8 @@ def responder(pregunta, vectorstore, chat_model, k=K):
 
 def supervisar_version_activa():
     """Punto de supervisión humana (Bloque 32): pausa el grafo y espera la decisión real."""
-    from grafo_supervision import construir_grafo, resolver, solicitar_despliegue
-    from registro_prompts import NOMBRE_PROMPT, construir_registro
+    from src.gobernanza.grafo_supervision import construir_grafo, resolver, solicitar_despliegue
+    from src.gobernanza.registro_prompts import NOMBRE_PROMPT, construir_registro
 
     huella = construir_registro().ultima(NOMBRE_PROMPT)["huella"]
     app = construir_grafo()

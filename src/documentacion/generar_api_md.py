@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-for _carpeta in ("src", "api"):
+for _carpeta in (".", "api"):
     if _carpeta not in sys.path:
         sys.path.insert(0, _carpeta)
 

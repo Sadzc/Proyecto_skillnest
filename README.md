@@ -93,14 +93,14 @@ respuesta puede tardar de 30 a 150 segundos.
 ### Uso desde la terminal (modo real)
 
 ```bash
-python src/verificar_entorno.py
-python src/indexar_corpus.py
-python src/servicio_rag.py "¿Qué significa la columna route_id?"
+python -m src.verificar_entorno
+python -m src.indexar_corpus
+python -m src.servicio_rag "¿Qué significa la columna route_id?"
 ```
 
 `src/indexar_corpus.py` gasta llamadas de embeddings; vuelve a correrlo si cambias el corpus o
-`manual_de_usuario.txt`. Con `python src/servicio_rag.py --supervision`, el grafo de
-`src/grafo_supervision.py` pide tu aprobación antes de activar la última versión del prompt.
+`manual_de_usuario.txt`. Con `python -m src.servicio_rag --supervision`, el grafo de
+`src/gobernanza/grafo_supervision.py` pide tu aprobación antes de activar la última versión del prompt.
 
 ## Cómo comprobar que funciona
 
@@ -117,8 +117,8 @@ curl -s -X POST http://127.0.0.1:8000/consultas -H "Content-Type: application/js
 
 Verificadores, desde la raíz y con el venv activo:
 
-- `python src/verificar_readme.py`: contrasta este README con el proyecto.
-- `python src/probar_en_frio.py`: sigue este README sobre un clon limpio, sin clave ni Docker.
+- `python -m src.verificadores.verificar_readme`: contrasta este README con el proyecto.
+- `python -m src.verificadores.probar_en_frio`: sigue este README sobre un clon limpio, sin clave ni Docker.
 - `python api/verificar_stack.py`: levanta la composición, prueba los casos y la detiene. En modo real
   necesita la clave y gasta cuota de Gemini.
 - `python api/buscar_secretos.py`: busca claves y secretos en el repositorio.
@@ -133,7 +133,7 @@ python -m pytest -q
 
 No necesitan clave ni gastan cuota; las que requieren el modelo real se omiten. `tests/test_gate2.py`
 cubre los cuatro criterios no compensables del Gate 2 (con el modelo real:
-`GATE2_REAL=1 python -m pytest tests/test_gate2.py -v`). Las pruebas escriben en `rag_logs.jsonl`:
+`GATE2_REAL=1 python -m pytest tests/test_gate2.py -v`). Las pruebas escriben en `logs/rag_logs.jsonl`:
 revisa `git status` antes de un commit.
 
 ## Cómo funciona
@@ -152,9 +152,9 @@ pregunta
 
 El corpus son 16 fragmentos: 9 descripciones de `schema.yml` (modelos `fct_revenue` y `dim_routes`,
 definidas en `src/indexar_corpus.py`) y 7 secciones de `manual_de_usuario.txt`. El modo simulado usa
-`src/cadena_b39.py`, que recupera por palabras clave.
+`src/rag/cadena_simulada.py`, que recupera por palabras clave.
 
-Los registros (`rag_logs.jsonl`) comparten un `trace_id` por consulta y guardan largos, conteos y
+Los registros (`logs/rag_logs.jsonl`) comparten un `trace_id` por consulta y guardan largos, conteos y
 huellas, no el texto de la pregunta.
 
 ## Decisiones técnicas
@@ -162,7 +162,7 @@ huellas, no el texto de la pregunta.
 El detalle de cada una, con lo que se descartó y lo que cuesta, está en `docs/decisiones.md`.
 
 - **D-01 · RAG en vez de ajuste fino.** La documentación cambia y cada respuesta debe citar su
-  fuente. Cuesta mantener un índice y reindexar cuando cambia (`docs/decision_personalizacion.md`).
+  fuente. Cuesta mantener un índice y reindexar cuando cambia (`docs/diseno/decision_personalizacion.md`).
 - **D-02 · Modelo real por omisión.** El asistente existe para responder con Gemini e índice; el modo
   simulado es solo para pruebas, matriz y ejecución de extremo a extremo, sin gastar cuota. Cuesta que
   sin clave el modo real responda 503, salvo que se permita con `PERMITIR_RESPALDO=1`.
@@ -177,10 +177,10 @@ El detalle de cada una, con lo que se descartó y lo que cuesta, está en `docs/
 
 ## Limitaciones conocidas
 
-Las verificadas, con su origen, efecto y decisión, están en `docs/limitaciones.md`:
+Las verificadas, con su origen, efecto y decisión, están en `docs/limites/limitaciones.md`:
 
 - **LIM-01.** El modo simulado no distingue el sentido: «¿Cuál es el margen de ganancia por ruta?»
-  recibe la descripción de `route_id` (escenario MP-08 de `docs/matriz_modelo.md`).
+  recibe la descripción de `route_id` (escenario MP-08 de `docs/matrices/matriz_modelo.md`).
 - **LIM-03.** El filtro de inyección no detecta una orden disfrazada con guiones.
 - **LIM-04.** No detecta una afirmación agregada a una respuesta correcta.
 - **LIM-05.** No detecta cifras escritas en letras.
@@ -189,12 +189,12 @@ Otras condiciones conocidas:
 
 - El corpus es chico y está escrito a mano; todavía no lee `schema.yml` reales de dbt.
 - Con k=3 y un solo fragmento relevante por pregunta, la precisión@3 máxima posible es 0,33.
-- La comprobación de fundamentación solo se aplica en la cadena simulada (`docs/matriz_riesgos.md`,
+- La comprobación de fundamentación solo se aplica en la cadena simulada (`docs/matrices/matriz_riesgos.md`,
   riesgo R-06).
 - El respaldo solo cubre la falta de clave; una cuota agotada responde 503.
 - La supervisión usa `InMemorySaver`: una aprobación pendiente se pierde al reiniciar.
 - La cuota diaria del plan gratuito de Gemini es limitada.
-- `trazas_agente.jsonl` guarda el texto de consultas de prueba del agente, sin datos personales.
+- `logs/trazas_agente.jsonl` guarda el texto de consultas de prueba del agente, sin datos personales.
 
 ## Referencia de la API y entrega
 
@@ -208,7 +208,7 @@ python -m src.documentacion.verificar_decisiones
 python -m src.documentacion.verificar_transferencia
 ```
 
-El último falla mientras la prueba de transferencia (`docs/prueba_transferencia.md`) siga pendiente.
+El último falla mientras la prueba de transferencia (`docs/pruebas/prueba_transferencia.md`) siga pendiente.
 En Windows PowerShell usa `curl.exe` en vez de `curl`, o los ejemplos en Python de `docs/api.md`.
 Solo existen los modelos `fct_revenue` y `dim_routes`.
 
@@ -217,13 +217,13 @@ Solo existen los modelos `fct_revenue` y `dim_routes`.
 | Dimensión | Dónde está | Cómo se verifica |
 |---|---|---|
 | Pipeline RAG (25 %) | `src/servicio_rag.py`, `src/indexar_corpus.py` | `tests/test_gate2.py` |
-| Recuperación y citas (15 %) | `src/recuperacion.py`, `src/evaluacion_recuperacion.py` | `docs/resultados/resultados_evaluacion.txt` |
-| Costo y latencia (10 %) | `src/registro_rag.py` | `registros_latencia_costo.jsonl` |
-| Personalización (15 %) | `src/decision.py` | `docs/decision_personalizacion.md` |
-| Observabilidad (15 %) | `src/logging_rag.py` | `rag_logs.jsonl`, `docs/registro_ensayo_gate2.md` |
-| Seguridad y gobernanza (20 %) | `src/registro_prompts.py`, `src/grafo_supervision.py`, `src/matriz_riesgos.py` | `matriz_riesgos.png` |
+| Recuperación y citas (15 %) | `src/rag/recuperacion.py`, `src/evaluacion/recuperacion/evaluacion_recuperacion.py` | `docs/resultados/resultados_evaluacion.txt` |
+| Costo y latencia (10 %) | `src/observabilidad/registro_rag.py` | `logs/registros_latencia_costo.jsonl` |
+| Personalización (15 %) | `src/laboratorio/tuning/decision.py` | `docs/diseno/decision_personalizacion.md` |
+| Observabilidad (15 %) | `src/observabilidad/logging_rag.py` | `logs/rag_logs.jsonl`, `docs/registros/registro_ensayo_gate2.md` |
+| Seguridad y gobernanza (20 %) | `src/gobernanza/registro_prompts.py`, `src/gobernanza/grafo_supervision.py`, `src/matriz/matriz_riesgos.py` | `docs/imagenes/matriz_riesgos.png` |
 
-Autoevaluación: `python src/autoevaluacion_gate2.py`.
+Autoevaluación: `python -m src.gate2.autoevaluacion_gate2`.
 
 ## Estructura del repositorio
 
@@ -232,10 +232,20 @@ Autoevaluación: `python src/autoevaluacion_gate2.py`.
 | `api/` | API FastAPI, verificadores, `api/compose.yml` y `api/Dockerfile` |
 | `api/interfaz/` | Interfaz web mínima (la que usa la composición) |
 | `api/frontend/` | Interfaz React; todavía no forma parte de la composición |
-| `src/` | RAG, indexación, seguridad y ejercicios del curso |
-| `src/e2e/`, `src/matriz/`, `src/mitigaciones/` | Ejecución de extremo a extremo, matriz de pruebas y mitigaciones |
-| `tests/` | Pruebas con pytest |
-| `docs/` | Registros, matrices, decisiones y resultados |
+| `manual_de_usuario.txt` | Parte del corpus del RAG |
+| `src/servicio_rag.py` | Punto de entrada del asistente |
+| `src/indexar_corpus.py` | Indexación y corpus de `schema.yml` |
+| `src/verificar_entorno.py` | Chequeo del entorno antes de correr |
+| `src/rag/`, `src/llm/` | Recuperación, cadena, contratos y cliente de Gemini |
+| `src/gobernanza/`, `src/observabilidad/` | Seguridad, prompts, supervisión, logs y costos |
+| `src/evaluacion/`, `src/verificadores/` | Métricas y verificadores del proyecto |
+| `src/matriz/`, `src/mitigaciones/`, `src/e2e/` | Matrices, mitigaciones y extremo a extremo |
+| `src/documentacion/`, `src/ficha/`, `src/gate2/` | Documentación generada, ficha y Gate 2 |
+| `src/laboratorio/` | Ejercicios del curso que no forman parte del servicio |
+| `tests/` | Pruebas con pytest, agrupadas igual que `src/` |
+| `data/` | Ejemplos de tuning (datos de ejemplo) |
+| `docs/` | API, guía y decisiones; el resto agrupado por tipo |
+| `logs/` | Registros JSONL de consultas, costos y agente |
 | `prompts/` | Banco de prompts y prueba de consistencia |
 
 ## Cómo detener
@@ -258,5 +268,5 @@ Ctrl+C.
 | Las consultas responden 503 `modelo_sin_cuota` | Cuota de Gemini agotada: espera o usa el modo simulado |
 | La interfaz responde 502 `api_no_disponible` | Mira `docker compose -f api/compose.yml logs api` |
 | `ModuleNotFoundError` | Activa el venv, ejecuta desde la raíz e instala `requirements-dev.txt` |
-| Todo responde sin información en modo real | Índice vacío: `python src/indexar_corpus.py` |
+| Todo responde sin información en modo real | Índice vacío: `python -m src.indexar_corpus` |
 | `Collection expecting embedding with dimension` | Borra `vectorstore/` y reindexa |

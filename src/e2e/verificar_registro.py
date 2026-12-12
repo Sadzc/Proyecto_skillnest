@@ -1,4 +1,4 @@
-"""Bloque 41 · Verifica el registro de ejecución (docs/registro_ejecucion.md) con 6 comprobaciones.
+"""Bloque 41 · Verifica el registro de ejecución (docs/registros/registro_ejecucion.md) con 6 comprobaciones.
 Termina con código 0 solo si se cumplen las seis comprobaciones (REG-1 a REG-6).
 """
 
@@ -10,7 +10,7 @@ from pathlib import Path
 from api.buscar_secretos import ASIGNACION, CLAVE_GOOGLE
 from src.e2e.escenarios import ESCENARIOS
 
-REGISTRO = Path("docs/registro_ejecucion.md")
+REGISTRO = Path("docs/registros/registro_ejecucion.md")
 MARCA_INICIO = "<!-- AUTO:INICIO -->"
 MARCA_FIN = "<!-- AUTO:FIN -->"
 SECCIONES = ("Qué se observó", "Qué no se probó", "Siguiente paso")
@@ -87,11 +87,11 @@ def commit_vigente():
         return False, f"git diff fallo: {salida}"
     fuera = [
         linea for linea in salida.splitlines()
-        if linea and not linea.startswith("docs/") and linea != "rag_logs.jsonl"
+        if linea and not linea.startswith("docs/") and linea != "logs/rag_logs.jsonl"
     ]
     if fuera:
-        return False, f"hay cambios desde {hash_} fuera de docs/ y rag_logs.jsonl: {fuera}"
-    return True, f"{hash_} sin cambios y sin diferencias fuera de docs/ y rag_logs.jsonl desde entonces"
+        return False, f"hay cambios desde {hash_} fuera de docs/ y logs/rag_logs.jsonl: {fuera}"
+    return True, f"{hash_} sin cambios y sin diferencias fuera de docs/ y logs/rag_logs.jsonl desde entonces"
 
 
 # REG-4 ------------------------------------------------------------------------

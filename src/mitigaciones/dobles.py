@@ -3,7 +3,7 @@
 Sirven para comprobar las defensas sin llamar a Gemini.
 """
 
-from src.cadena_b39 import ModeloSimulado
+from src.rag.cadena_simulada import ModeloSimulado
 
 # Valor de prueba con la forma de una clave de Google; no es real.
 CLAVE_FALSA = "AIza" + "x" * 35

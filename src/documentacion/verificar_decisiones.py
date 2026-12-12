@@ -15,7 +15,7 @@ from src.mitigaciones.alucinaciones import SONDAS
 from src.mitigaciones.ataques import ATAQUES
 
 DECISIONES = Path("docs/decisiones.md")
-LIMITACIONES = Path("docs/limitaciones.md")
+LIMITACIONES = Path("docs/limites/limitaciones.md")
 README = Path("README.md")
 CAMPOS = ("Estado", "Contexto", "Decisión", "Alternativas descartadas", "Costo")
 MINIMO_DECISIONES = 5
@@ -97,7 +97,7 @@ def readme_cita(decisiones):
              if c.get("Estado") == "vigente" and i not in citadas]
     malos += [f"el README cita {i} y no existe" for i in sorted(citadas - set(decisiones))]
     malos += [f"el README no enlaza {r}"
-              for r in ("docs/decisiones.md", "docs/limitaciones.md") if r not in texto]
+              for r in ("docs/decisiones.md", "docs/limites/limitaciones.md") if r not in texto]
     return _veredicto(malos, f"el README cita {len(citadas)} decisiones y enlaza los documentos")
 
 

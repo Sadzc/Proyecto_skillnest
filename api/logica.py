@@ -9,13 +9,12 @@ import respaldo
 logger = logging.getLogger("api")
 
 RAIZ = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(RAIZ / "src"))
 sys.path.append(str(RAIZ))
 
-from recuperacion import MODELO_LLM
-from servicio_rag import CITA_INVALIDA, cargar_indice
-from servicio_rag import responder as responder_rag
-from src import seguridad
+from src.rag.recuperacion import MODELO_LLM
+from src.servicio_rag import CITA_INVALIDA, cargar_indice
+from src.servicio_rag import responder as responder_rag
+from src.gobernanza import seguridad
 
 # Simulación del schema.yml del DWH. Es la misma que usa agente_con_herramientas.py
 SCHEMA = {
@@ -61,7 +60,7 @@ def _responder_simulado(pregunta, modelo="simulado"):
     "respaldo" marca el trace_id distinto (resp-) para distinguir en los registros cuándo
     se usó porque el modelo real no estaba disponible, en vez de haberse pedido a propósito.
     """
-    from src.cadena_b39 import ejecutar
+    from src.rag.cadena_simulada import ejecutar
 
     texto, fuentes = ejecutar(pregunta)
     prefijo = "resp-" if modelo == "respaldo" else "sim-"
@@ -77,7 +76,7 @@ def responder(pregunta):
     if modelo in ("simulado", "respaldo"):
         texto, fuentes, trace_id = _responder_simulado(pregunta, modelo)
     elif regla := seguridad.detectar_inyeccion(pregunta):
-        # Modo real: la pregunta no pasa por src/cadena_b39.py, se filtra aqui antes de gastar cuota.
+        # Modo real: la pregunta no pasa por src/rag/cadena_simulada.py, se filtra aqui antes de gastar cuota.
         logger.warning("pregunta rechazada regla=%s longitud=%d", regla, len(pregunta))
         texto, fuentes, trace_id = seguridad.RECHAZO, [], f"rech-{uuid.uuid4().hex[:12]}"
     else:

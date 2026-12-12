@@ -8,7 +8,7 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RAIZ))
 
 from prompts.banco import BANCO_DE_PROMPTS
-from src.consumir_gemini import (
+from src.llm.consumir_gemini import (
     armar_peticion,
     enviar_peticion,
     extraer_texto,

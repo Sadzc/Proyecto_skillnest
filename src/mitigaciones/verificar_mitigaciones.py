@@ -14,8 +14,8 @@ import textwrap
 
 from fastapi.testclient import TestClient
 
-from src import cadena_b39 as cadena
-from src import seguridad
+from src.rag import cadena_simulada as cadena
+from src.gobernanza import seguridad
 from src.matriz.ejecutar_matriz import abrir_cliente, ejecutar
 from src.mitigaciones.alucinaciones import SONDAS
 from src.mitigaciones.ataques import ATAQUES

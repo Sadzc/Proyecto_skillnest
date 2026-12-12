@@ -3,7 +3,7 @@
 Revisa la versión de Python, las librerías del servicio, GEMINI_API_KEY (sin imprimirla) y
 que el índice persistido exista y no esté vacío. Termina con código 1 si algo falta.
 
-Uso (desde la raíz, con el venv activo):  python src/verificar_entorno.py
+Uso (desde la raíz, con el venv activo):  python -m src.verificar_entorno
 """
 
 import os
@@ -51,7 +51,7 @@ if INDICE_DIR.is_dir() and any(INDICE_DIR.iterdir()):
     print(f"índice en {INDICE_DIR.name}/: ok")
 else:
     print(f"índice en {INDICE_DIR.name}/: NO existe o está vacío")
-    problemas.append("indexar el corpus (python src/indexar_corpus.py)")
+    problemas.append("indexar el corpus (python -m src.indexar_corpus)")
 
 print()
 if problemas:

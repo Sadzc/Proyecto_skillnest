@@ -11,7 +11,7 @@ import textwrap
 from datetime import date
 from pathlib import Path
 
-REGISTRO = Path("docs/matriz_riesgos.md")
+REGISTRO = Path("docs/matrices/matriz_riesgos.md")
 ESTADOS = ("verificada", "parcial", "aceptada")
 
 
@@ -35,12 +35,12 @@ RIESGOS = [
         "riesgo": "Inyeccion de prompt desde la pregunta",
         "probabilidad": 4,
         "impacto": 4,
-        "mitigacion": "Filtro de entrada por reglas en src/seguridad.py",
+        "mitigacion": "Filtro de entrada por reglas en src/gobernanza/seguridad.py",
         "evidencia": [
             "ataques:A-01",
             "ataques:A-04",
             "ataques:A-05",
-            "pruebas:tests/parciales/test_seguridad.py",
+            "pruebas:tests/gobernanza/test_seguridad.py",
         ],
         "estado": "parcial",
         "residual": {"probabilidad": 3, "impacto": 4},
@@ -104,7 +104,7 @@ RIESGOS = [
             "alucinacion:H-01",
             "alucinacion:H-02",
             "alucinacion:H-03",
-            "pruebas:tests/parciales/test_fundamentacion.py",
+            "pruebas:tests/rag/test_fundamentacion.py",
         ],
         "estado": "parcial",
         "residual": {"probabilidad": 3, "impacto": 4},

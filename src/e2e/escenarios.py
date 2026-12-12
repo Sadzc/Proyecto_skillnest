@@ -1,7 +1,7 @@
 """Bloque 40 · Escenarios de extremo a extremo del asistente de documentación del DWH.
 
 Cada escenario es una pregunta y lo que se espera de la respuesta, escrito ANTES de ejecutar.
-Los textos esperados van sin tildes, igual que los datos simulados de src/cadena_b39.py.
+Los textos esperados van sin tildes, igual que los datos simulados de src/rag/cadena_simulada.py.
 
 Claves: id, categoria, descripcion, pregunta, estado (HTTP esperado), contiene (fragmentos
 obligatorios), no_contiene (opcional) y fuentes (lista exacta; no va en los errores esperados).

@@ -7,11 +7,11 @@ import sys
 from datetime import date
 from pathlib import Path
 
-from src import cadena_b39 as cadena
-from src.fundamentacion import problemas_de_respaldo
+from src.rag import cadena_simulada as cadena
+from src.rag.fundamentacion import problemas_de_respaldo
 from src.mitigaciones.alucinaciones import SONDAS
 
-REGISTRO = Path("docs/registro_alucinaciones.md")
+REGISTRO = Path("docs/registros/registro_alucinaciones.md")
 
 
 def evaluar(sonda):

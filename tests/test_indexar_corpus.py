@@ -1,4 +1,4 @@
-from indexar_corpus import CORPUS, preparar_chunks
+from src.indexar_corpus import CORPUS, preparar_chunks
 
 FUENTES = {"schema.yml", "manual_de_usuario.txt"}
 

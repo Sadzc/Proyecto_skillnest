@@ -14,7 +14,7 @@ COPY --chown=app:app api/ ./api/
 COPY --chown=app:app src/ ./src/
 COPY --chown=app:app manual_de_usuario.txt .
 # El indice se crea en la primera consulta; Compose lo guarda en un volumen con nombre.
-RUN mkdir /app/vectorstore && chown app:app /app /app/vectorstore
+RUN mkdir /app/vectorstore /app/logs && chown app:app /app /app/vectorstore /app/logs
 
 USER app
 

@@ -25,7 +25,7 @@ def cargar(nombre="matriz_pruebas"):
 
 
 def registro_de(nombre):
-    return Path("docs") / f"{nombre}.md"
+    return Path("docs/matrices") / f"{nombre}.md"
 
 
 def abrir_cliente(url=None):
@@ -36,7 +36,7 @@ def abrir_cliente(url=None):
         return httpx2.Client(base_url=url, timeout=10)
     # En memoria siempre simulado, aunque el .env diga real: asi no se gasta cuota de Gemini.
     os.environ["MODO_MODELO"] = "simulado"
-    for carpeta in ("src", "api"):
+    for carpeta in (".", "api"):
         if carpeta not in sys.path:
             sys.path.insert(0, carpeta)
     from fastapi.testclient import TestClient

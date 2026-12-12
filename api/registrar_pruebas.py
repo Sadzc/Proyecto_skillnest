@@ -1,5 +1,5 @@
 """Bloque 36 · Comprueba la cobertura de la tabla de casos, la ejecuta contra el servicio EN MARCHA
-(Gemini real) y escribe docs/registro_pruebas.md.
+(Gemini real) y escribe docs/registros/registro_pruebas.md.
 
 Desde la raíz del repo, con el servidor corriendo:  python api/registrar_pruebas.py [base_url]
 Gasta 2 consultas a Gemini (V-01 y V-02).
@@ -14,7 +14,7 @@ import httpx2
 
 from casos import CASOS, ejecutar_caso
 
-RUTA = Path(__file__).resolve().parent.parent / "docs" / "registro_pruebas.md"
+RUTA = Path(__file__).resolve().parent.parent / "docs" / "registros" / "registro_pruebas.md"
 ESTADOS_OBLIGATORIOS = (404, 405, 422)
 TIMEOUT = 90  # RNF-01: una consulta de más de 90 s cuenta como fallida
 COLUMNAS = (
@@ -91,5 +91,5 @@ if __name__ == "__main__":
         cumplidos, total = registrar(base)
     except httpx2.ConnectError:
         sys.exit(f"No se pudo conectar a {base}. Arranca el servicio.")
-    print(f"Registro escrito en docs/registro_pruebas.md: {cumplidos} de {total} casos")
+    print(f"Registro escrito en docs/registros/registro_pruebas.md: {cumplidos} de {total} casos")
     sys.exit(0 if cumplidos == total else 1)
