@@ -1,4 +1,4 @@
-# Diario de fricción del caso modelo (Bloque 44)
+# Diario de fricción del caso modelo 
 
 Proyecto seguido: clon de este repo con un README de seis líneas. Recorrido ejecutado con Claude Code.
 
