@@ -1,7 +1,7 @@
 """Bloque 38 · Verifica que no quedó ningún secreto en el repositorio ni en la imagen (SEC-1 a SEC-5).
 
 Se ejecuta desde la raíz del repositorio. El nombre de la imagen es opcional:
-    python api/buscar_secretos.py api-clase:0.3
+    python api/buscar_secretos.py api-clase:0.4
 Los hallazgos se imprimen con el valor parcialmente oculto, para no escribir la clave en la terminal.
 """
 

@@ -10,7 +10,7 @@ import httpx2
 
 from casos import CASOS, ejecutar_caso
 
-IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "api-clase:0.3"
+IMAGEN = sys.argv[1] if len(sys.argv) > 1 else "api-clase:0.4"
 NOMBRE = "verificacion-imagen"
 PUERTO = 8099
 BASE = f"http://127.0.0.1:{PUERTO}"
