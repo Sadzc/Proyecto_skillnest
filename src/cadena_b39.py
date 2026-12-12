@@ -4,6 +4,8 @@ Cada componente tiene entrada y salida definidas. Se prueban por separado
 sin red, sin clave y sin Docker. El ModeloSimulado reemplaza a Gemini.
 """
 
+import unicodedata
+
 from src.contratos import Fragmento, exigir
 
 # ── Datos del esquema del DWH (misma fuente que api/logica.py) ──
@@ -46,13 +48,19 @@ SIN_INFORMACION = "No encuentro esa informacion en la documentacion del data war
 
 # ── Componente 1: recuperar ──
 
+def sin_tildes(texto):
+    """Quita las tildes, escritas como letra o como signo suelto."""
+    descompuesto = unicodedata.normalize("NFD", texto)
+    return "".join(c for c in descompuesto if not unicodedata.combining(c))
+
+
 def recuperar(pregunta):
     """Devuelve los fragmentos del esquema que sirven a la pregunta."""
-    consulta = pregunta.lower()
+    consulta = sin_tildes(pregunta.lower())
     return [
         {"fuente": e["fuente"], "texto": e["texto"]}
         for e in ESQUEMA
-        if any(palabra in consulta for palabra in e["palabras"])
+        if any(sin_tildes(palabra) in consulta for palabra in e["palabras"])
     ]
 
 

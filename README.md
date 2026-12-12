@@ -186,6 +186,10 @@ agente con herramientas y aprobación humana (`src/agente_con_herramientas.py`, 
 - Cuota diaria limitada del free tier de Gemini y respuestas de 30 a 150 segundos.
 - `trazas_agente.jsonl` (agente del Bloque 23) guarda el texto de consultas de prueba, sin datos
   personales; el servicio RAG no guarda texto.
+- La cadena simulada (`MODO_MODELO=simulado`, `src/cadena_b39.py`) recupera por palabras clave y no
+  distingue el sentido: «¿Cuál es el margen de ganancia por ruta?» (la pregunta de CA-03) contiene
+  «ruta» y recibe la descripción de `route_id` con su fuente, en vez de decir que no tiene la
+  información. Escenario MP-08 de `docs/matriz_modelo.md`, clasificado como limitación.
 
 ## Requisitos
 

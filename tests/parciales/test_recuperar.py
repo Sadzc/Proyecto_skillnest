@@ -41,3 +41,9 @@ def test_ciudad_de_destino_no_trae_el_origen():
 def test_personas_trae_pasajeros():
     textos = [f["texto"] for f in recuperar("¿Cuántas personas viajaron?")]
     assert textos == ["Cantidad de pasajeros transportados."]
+
+
+def test_tilde_como_signo_suelto_se_trata_como_tilde():
+    suelta = "¿Qué día se registró?"
+    unida = "¿Qué día se registró?"
+    assert recuperar(suelta) == recuperar(unida) != []
