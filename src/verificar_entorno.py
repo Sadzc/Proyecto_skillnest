@@ -31,8 +31,8 @@ except ImportError:
 
 problemas = []
 print("Python:", sys.version.split()[0])
-if sys.version_info < (3, 10):
-    problemas.append("usar Python 3.10 o superior")
+if sys.version_info < (3, 12):
+    problemas.append("usar Python 3.12 o superior")
 
 for paquete in PAQUETES:
     try:

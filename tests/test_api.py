@@ -31,6 +31,8 @@ def responder_simulado(pregunta):
 @pytest.fixture(autouse=True)
 def gemini_simulado(monkeypatch):
     monkeypatch.setattr(logica, "responder", responder_simulado)
+    # /salud depende de que haya clave: se usa una falsa para no depender del .env de cada equipo.
+    monkeypatch.setenv("GEMINI_API_KEY", "clave-de-prueba")
 
 
 @pytest.mark.parametrize("caso", CASOS, ids=[c["id"] for c in CASOS])

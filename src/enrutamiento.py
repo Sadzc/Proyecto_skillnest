@@ -1,3 +1,4 @@
+import os
 import sys
 from pathlib import Path
 
@@ -27,7 +28,8 @@ logger = logging.getLogger(__name__)
 
 load_dotenv()
 
-modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash")
+# Sin clave se puede importar (pruebas); una llamada real falla al autenticarse.
+modelo = ChatGoogleGenerativeAI(model="gemini-3.6-flash", google_api_key=os.getenv("GEMINI_API_KEY") or "sin-clave")
 
 # --- Clasificación de intención ---
 # Reutiliza el mismo prompt de clasificar_intencion del banco.py
