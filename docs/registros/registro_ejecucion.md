@@ -2,19 +2,19 @@
 
 | Fecha UTC | Commit del código | Python | Imágenes |
 |---|---|---|---|
-| 2026-12-12T16:17:31+00:00 | 4091f8f (sin cambios) | 3.14.4 | sha256:67309da1bd9c6bd93ef9d43089da2feed67adfcdb2a658ac031330c030c9872a (healthy), api-clase:0.4 (healthy) |
+| 2026-12-13T23:25:55+00:00 | 1193430 (sin cambios) | 3.14.4 | sha256:67309da1bd9c6bd93ef9d43089da2feed67adfcdb2a658ac031330c030c9872a (healthy), api-clase:0.4 (healthy) |
 
 | Componente | Tipo | Fuente |
 |---|---|---|
 | Interfaz web | real | contenedor interfaz (interfaz-clase) |
 | API | real | contenedor servicio-web (api-clase) |
-| Datos del DWH | simulado | SCHEMA de api/logica.py y fragmentos de src/cadena_b39.py |
-| Recuperación | simulado | palabras clave en src/cadena_b39.py |
+| Datos del DWH | simulado | SCHEMA de api/logica.py y fragmentos de src/rag/cadena_simulada.py |
+| Recuperación | simulado | palabras clave en src/rag/cadena_simulada.py |
 | Modelo | simulado | ModeloSimulado, sin red ni clave |
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 134 pasan, 0 fallan.
-- Ajustes: 5 iteraciones, 4 conservadas (ver docs/bitacora_ajustes.md).
+- Pruebas automáticas: 209 pasan, 0 fallan.
+- Ajustes: 5 iteraciones, 4 conservadas (ver docs/operacion/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
 |---|---|---|
