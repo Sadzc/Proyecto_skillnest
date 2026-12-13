@@ -10,7 +10,8 @@ documentadas en http://127.0.0.1:8000/docs cuando está arriba:
 - `GET /salud`: dice si el servicio está listo y qué modelo atiende.
 - `POST /consultas`: recibe `{"pregunta": "..."}` (3 a 500 caracteres) y devuelve `respuesta`,
   `fuentes` y `trace_id`.
-- `GET /modelos/{nombre_modelo}/cobertura`: columnas documentadas de `fct_revenue` o `dim_routes`.
+- `GET /modelos/{nombre_modelo}/cobertura`: columnas documentadas de un modelo dbt (con el ejemplo:
+  `fct_revenue` o `dim_routes`).
 
 ## Requisitos
 
@@ -130,6 +131,14 @@ Verificadores, desde la raíz y con el venv activo:
 - `python api/verificar_entrega.py`: revisa la entrega; el criterio ENT-6 falla mientras no exista una
   verificación cruzada hecha por otra persona.
 
+### Gate 3
+
+- `python -m src.gate3.medir_guion`: compara `docs/defensa.md` con el proyecto.
+- `python -m src.gate3.ensayo_demo`: ensaya la demo en modo simulado (puertos 8000 y 8001 libres);
+  `--respaldo` escribe `docs/demo_respaldo.md`, `--comprobar` avisa si quedó viejo y `--real` usa Gemini.
+- `python -m src.gate3.verificar_gate3`: calcula el puntaje y con `--escribir` guarda `docs/gate3.md`.
+  `--con-docker` incluye los contenedores y `--real` prueba el servicio con Gemini.
+
 ## Pruebas
 
 ```bash
@@ -192,7 +201,8 @@ Las verificadas, con su origen, efecto y decisión, están en `docs/limites/limi
 
 Otras condiciones conocidas:
 
-- El corpus es chico y está escrito a mano; todavía no lee `schema.yml` reales de dbt.
+- El corpus de ejemplo es chico y está escrito a mano. Se lee la documentación YAML de un proyecto
+  dbt (`DBT_DOCS_DIR`); no se conecta a la base de datos y todavía no lee bloques `doc` de dbt.
 - Con k=3 y un solo fragmento relevante por pregunta, la precisión@3 máxima posible es 0,33.
 - La comprobación de fundamentación solo se aplica en la cadena simulada (`docs/matrices/matriz_riesgos.md`,
   riesgo R-06).
@@ -215,7 +225,7 @@ python -m src.documentacion.verificar_transferencia
 
 El último falla mientras la prueba de transferencia (`docs/pruebas/prueba_transferencia.md`) siga pendiente.
 En Windows PowerShell usa `curl.exe` en vez de `curl`, o los ejemplos en Python de `docs/api.md`.
-Solo existen los modelos `fct_revenue` y `dim_routes`.
+Con el ejemplo del repo solo existen los modelos `fct_revenue` y `dim_routes`.
 
 ## Evidencia del Gate 2
 
@@ -245,7 +255,7 @@ Autoevaluación: `python -m src.gate2.autoevaluacion_gate2`.
 | `src/gobernanza/`, `src/observabilidad/` | Seguridad, prompts, supervisión, logs y costos |
 | `src/evaluacion/`, `src/verificadores/` | Métricas y verificadores del proyecto |
 | `src/matriz/`, `src/mitigaciones/`, `src/e2e/` | Matrices, mitigaciones y extremo a extremo |
-| `src/documentacion/`, `src/ficha/`, `src/gate2/` | Documentación generada, ficha y Gate 2 |
+| `src/documentacion/`, `src/ficha/`, `src/gate2/`, `src/gate3/` | Documentación generada, ficha, Gate 2 y Gate 3 |
 | `src/laboratorio/` | Ejercicios del curso que no forman parte del servicio |
 | `tests/` | Pruebas con pytest, agrupadas igual que `src/` |
 | `data/` | Ejemplos de tuning (datos de ejemplo) |
