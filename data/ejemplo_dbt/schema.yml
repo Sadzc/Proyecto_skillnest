@@ -1,0 +1,25 @@
+# Ejemplo de documentación dbt: el warehouse de rutas del proyecto.
+version: 2
+
+models:
+  - name: fct_revenue
+    description: "El modelo fct_revenue es la tabla de hechos con los ingresos diarios por ruta. Contiene una fila por día y por ruta activa."
+    columns:
+      - name: route_id
+        description: "La columna route_id en fct_revenue es el identificador único de la ruta. Se usa para relacionar con dim_routes."
+      - name: fecha
+        description: "La columna fecha en fct_revenue indica el día al que corresponden los ingresos y los pasajeros de la fila."
+      - name: ingresos
+        description: "La columna ingresos en fct_revenue registra el monto total de ingresos del día para esa ruta, expresado en la moneda local."
+      - name: pasajeros
+        description: "La columna pasajeros en fct_revenue registra la cantidad de pasajeros transportados en esa ruta en ese día."
+  - name: dim_routes
+    description: "El modelo dim_routes es la dimensión con el catálogo de rutas activas del sistema. Tiene una fila por ruta."
+    columns:
+      - name: route_id
+        description: "La columna route_id en dim_routes es la clave primaria del catálogo: identifica cada ruta y es la que referencia fct_revenue.route_id."
+      - name: origen
+        description: "La columna origen en dim_routes indica la ciudad de origen de la ruta. La columna destino indica la ciudad de destino."
+      - name: destino
+        description: "La columna origen en dim_routes indica la ciudad de origen de la ruta. La columna destino indica la ciudad de destino."
+      - name: activa

@@ -260,8 +260,8 @@ Cuántas columnas del modelo tienen descripción y qué porcentaje representan.
 
 | Modelo | Descripcion |
 |---|---|
-| `fct_revenue` | Tabla de hechos con los ingresos diarios por ruta. |
-| `dim_routes` | Dimensión con el catálogo de rutas activas. |
+| `fct_revenue` | El modelo fct_revenue es la tabla de hechos con los ingresos diarios por ruta. Contiene una fila por día y por ruta activa. |
+| `dim_routes` | El modelo dim_routes es la dimensión con el catálogo de rutas activas del sistema. Tiene una fila por ruta. |
 
 Cualquier otro nombre bien formado da 404.
 
@@ -287,7 +287,7 @@ Respuesta: estado **200**.
   "columnas_documentadas": 3,
   "columnas_totales": 4,
   "porcentaje": 75.0,
-  "mensaje": "3 de 4 columnas documentadas (75 %)."
+  "mensaje": "3 de 4 columnas documentadas (75 %). Sin descripción: activa."
 }
 ```
 

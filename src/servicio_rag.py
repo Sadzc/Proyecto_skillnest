@@ -16,7 +16,7 @@ import time
 from dotenv import load_dotenv
 from langchain_core.callbacks import BaseCallbackHandler
 
-from src.indexar_corpus import cargar_vectorstore, indexar_corpus
+from src.indexar_corpus import CORPUS, cargar_vectorstore, indexar_corpus, preparar_chunks
 from src.observabilidad.logging_rag import detectar_inyeccion, logger, procesar_consulta, trace_id_var
 from src.rag.recuperacion import MODELO_LLM, formatear_contexto, resolver_citas
 from src.observabilidad.registro_rag import calcular_costo
@@ -50,13 +50,21 @@ class CapturadorDeChunks(BaseCallbackHandler):
 
 
 def cargar_indice():
-    """Reutiliza vectorstore/ si tiene chunks; si está vacío, indexa el corpus una vez."""
+    """Reutiliza vectorstore/ si coincide con el corpus; si la documentación cambió, reindexa."""
     vectorstore = cargar_vectorstore()
-    n = vectorstore._collection.count()
-    if n:
-        print(f"Índice reutilizado: {n} chunks en vectorstore/")
+    guardado = vectorstore.get()
+    chunks, ids = preparar_chunks(CORPUS)
+    actual = {i: (c.page_content, c.metadata["fuente"]) for i, c in zip(ids, chunks)}
+    previo = {i: (texto, meta["fuente"]) for i, texto, meta in
+              zip(guardado["ids"], guardado["documents"], guardado["metadatas"])}
+    if previo == actual:
+        print(f"Índice reutilizado: {len(ids)} chunks en vectorstore/")
         return vectorstore
-    print("vectorstore/ vacío: indexando el corpus (solo esta vez)...")
+    if guardado["ids"]:
+        print("La documentación cambió: reindexando...")
+        vectorstore.delete_collection()
+    else:
+        print("vectorstore/ vacío: indexando el corpus (solo esta vez)...")
     return indexar_corpus()
 
 

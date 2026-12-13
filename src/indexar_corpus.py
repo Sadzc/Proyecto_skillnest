@@ -10,6 +10,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_chroma import Chroma
 
+from src.rag.lector_schema import construir_corpus, leer_modelos
+
 load_dotenv()
 
 # Misma ruta y mismo nombre de colección en indexación y consulta (guía de troubleshooting).
@@ -20,37 +22,10 @@ COLLECTION = "docs_dwh"
 MODELO_EMBEDDINGS = "models/gemini-embedding-001"
 RUTA_MANUAL = RAIZ / "manual_de_usuario.txt"
 
-# Corpus del schema: extractos de la documentación del data warehouse (schema.yml).
-# Cada entrada lleva su metadata para que el Gate 2 pueda CITAR la fuente.
-CORPUS_SCHEMA = [
-    {"texto": "El modelo fct_revenue es la tabla de hechos con los ingresos diarios por ruta. "
-              "Contiene una fila por día y por ruta activa.",
-     "fuente": "schema.yml", "modelo": "fct_revenue"},
-    {"texto": "La columna fecha en fct_revenue indica el día al que corresponden los ingresos "
-              "y los pasajeros de la fila.",
-     "fuente": "schema.yml", "modelo": "fct_revenue", "columna": "fecha"},
-    {"texto": "La columna route_id en fct_revenue es el identificador único de la ruta. "
-              "Se usa para relacionar con dim_routes.",
-     "fuente": "schema.yml", "modelo": "fct_revenue", "columna": "route_id"},
-    {"texto": "La columna ingresos en fct_revenue registra el monto total de ingresos del día "
-              "para esa ruta, expresado en la moneda local.",
-     "fuente": "schema.yml", "modelo": "fct_revenue", "columna": "ingresos"},
-    {"texto": "La columna pasajeros en fct_revenue registra la cantidad de pasajeros "
-              "transportados en esa ruta en ese día.",
-     "fuente": "schema.yml", "modelo": "fct_revenue", "columna": "pasajeros"},
-    {"texto": "El modelo dim_routes es la dimensión con el catálogo de rutas activas del sistema. "
-              "Tiene una fila por ruta.",
-     "fuente": "schema.yml", "modelo": "dim_routes"},
-    {"texto": "La columna route_id en dim_routes es la clave primaria del catálogo: identifica "
-              "cada ruta y es la que referencia fct_revenue.route_id.",
-     "fuente": "schema.yml", "modelo": "dim_routes", "columna": "route_id"},
-    {"texto": "La columna origen en dim_routes indica la ciudad de origen de la ruta. "
-              "La columna destino indica la ciudad de destino.",
-     "fuente": "schema.yml", "modelo": "dim_routes", "columna": "origen"},
-    {"texto": "La columna activa en dim_routes existe en el modelo pero no tiene descripción "
-              "documentada. Es una columna que requiere re-documentación.",
-     "fuente": "schema.yml", "modelo": "dim_routes", "columna": "activa"},
-]
+# Documentación dbt: la carpeta de DBT_DOCS_DIR; sin esa variable, el ejemplo del repo.
+EJEMPLO_DBT = RAIZ / "data" / "ejemplo_dbt"
+RUTA_DBT = Path(os.environ.get("DBT_DOCS_DIR") or EJEMPLO_DBT)
+CORPUS_SCHEMA = construir_corpus(leer_modelos(RUTA_DBT))
 
 
 def _slug(titulo):
@@ -69,12 +44,15 @@ def cargar_manual(ruta=RUTA_MANUAL):
     for bloque in re.split(r"^## ", Path(ruta).read_text(encoding="utf-8"), flags=re.M)[1:]:
         titulo, _, cuerpo = bloque.partition("\n")
         titulo, cuerpo = titulo.strip(), cuerpo.strip()
-        documentos.append({"texto": f"{titulo}\n{cuerpo}", "fuente": RUTA_MANUAL.name,
+        documentos.append({"texto": f"{titulo}\n{cuerpo}", "fuente": Path(ruta).name,
                            "seccion": titulo, "doc_id": f"manual.{_slug(titulo)}"})
     return documentos
 
 
-CORPUS = CORPUS_SCHEMA + cargar_manual()
+# El manual del repo habla del ejemplo: otro warehouse usa el suyo, si lo deja en su carpeta.
+if RUTA_DBT != EJEMPLO_DBT:
+    RUTA_MANUAL = RUTA_DBT / "manual_de_usuario.txt"
+CORPUS = CORPUS_SCHEMA + (cargar_manual(RUTA_MANUAL) if RUTA_MANUAL.is_file() else [])
 
 
 def con_reintentos(operacion, max_intentos=4, espera_inicial=5):

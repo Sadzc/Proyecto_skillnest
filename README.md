@@ -56,6 +56,11 @@ operativo.
 - `PERMITIR_RESPALDO` (configuración): `1` permite que la cadena simulada responda cuando el modo es
   real y falta la clave. Por omisión, `0`.
 
+- `DBT_DOCS_DIR` (configuracion): ruta absoluta de la carpeta con los YAML de tu proyecto dbt. Vacía
+  por omisión, usa el ejemplo `data/ejemplo_dbt`. Si la carpeta trae un `manual_de_usuario.txt`, también
+  se indexa. Con Docker, usa `docker compose --env-file .env -f api/compose.yml up -d --build`. El modo
+  simulado responde siempre sobre el ejemplo: para tu warehouse usa el modo real.
+
 Con Docker, la clave y el entorno se leen del `.env` de la raíz, pero **el modo y el respaldo no**:
 `api/compose.yml` los toma de la terminal. Para cambiarlos, antepón la variable al comando
 (`MODO_MODELO=simulado docker compose -f api/compose.yml up -d`; en PowerShell,
@@ -87,7 +92,7 @@ MODO_MODELO=simulado python -m uvicorn main:app --app-dir api --port 8000
 - API y su documentación: http://127.0.0.1:8000/docs
 - Interfaz web (solo con Docker): http://127.0.0.1:8080
 
-En modo real, el índice (`vectorstore/`) se crea en la primera consulta: indexa 16 fragmentos y la
+En modo real, el índice (`vectorstore/`) se crea en la primera consulta: indexa el corpus (16 fragmentos con el ejemplo) y la
 respuesta puede tardar de 30 a 150 segundos.
 
 ### Uso desde la terminal (modo real)
@@ -150,8 +155,8 @@ pregunta
   -> citas resueltas a su fuente y limpieza de la salida
 ```
 
-El corpus son 16 fragmentos: 9 descripciones de `schema.yml` (modelos `fct_revenue` y `dim_routes`,
-definidas en `src/indexar_corpus.py`) y 7 secciones de `manual_de_usuario.txt`. El modo simulado usa
+Con el ejemplo, el corpus son 16 fragmentos: 9 de `data/ejemplo_dbt/schema.yml` (modelos
+`fct_revenue` y `dim_routes`) y 7 secciones de `manual_de_usuario.txt`. El modo simulado usa
 `src/rag/cadena_simulada.py`, que recupera por palabras clave.
 
 Los registros (`logs/rag_logs.jsonl`) comparten un `trace_id` por consulta y guardan largos, conteos y

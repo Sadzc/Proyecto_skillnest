@@ -13,9 +13,11 @@ services:
     environment:
       MODO_MODELO: ${MODO_MODELO:-real}
       PERMITIR_RESPALDO: ${PERMITIR_RESPALDO:-0}
+      DBT_DOCS_DIR: ${DBT_DOCS_DIR:+/app/dbt}   # vacía: usa el ejemplo
     ports:
       - "8000:8000"
     volumes:
+      - ${DBT_DOCS_DIR:-../data/ejemplo_dbt}:/app/dbt:ro
       - vectorstore:/app/vectorstore   
 
   interfaz:

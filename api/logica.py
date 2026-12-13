@@ -12,31 +12,14 @@ RAIZ = Path(__file__).resolve().parent.parent
 sys.path.append(str(RAIZ))
 
 from src.rag.recuperacion import MODELO_LLM
+from src.indexar_corpus import RUTA_DBT
 from src.servicio_rag import CITA_INVALIDA, cargar_indice
 from src.servicio_rag import responder as responder_rag
 from src.gobernanza import seguridad
+from src.rag.lector_schema import leer_modelos
 
-# Simulación del schema.yml del DWH. Es la misma que usa agente_con_herramientas.py
-SCHEMA = {
-    "fct_revenue": {
-        "descripcion": "Tabla de hechos con los ingresos diarios por ruta.",
-        "columnas": {
-            "route_id": "Identificador único de la ruta.",
-            "fecha": "Fecha del registro de ingreso.",
-            "ingresos": "Monto total de ingresos del día.",
-            "pasajeros": "Cantidad de pasajeros transportados.",
-        },
-    },
-    "dim_routes": {
-        "descripcion": "Dimensión con el catálogo de rutas activas.",
-        "columnas": {
-            "route_id": "Identificador único de la ruta.",
-            "origen": "Ciudad de origen de la ruta.",
-            "destino": "Ciudad de destino de la ruta.",
-            "activa": None,  # columna sin documentar
-        },
-    },
-}
+# Modelos y columnas leídos de la misma carpeta dbt que se indexa.
+SCHEMA = leer_modelos(RUTA_DBT)
 
 _vectorstore = None
 _chat_model = None
@@ -99,9 +82,13 @@ def cobertura(nombre_modelo):
         return None
     total = len(datos["columnas"])
     documentadas = sum(1 for desc in datos["columnas"].values() if desc)
-    porcentaje = round(documentadas / total * 100, 1)
+    porcentaje = round(documentadas / total * 100, 1) if total else 0.0
+    mensaje = f"{documentadas} de {total} columnas documentadas ({porcentaje:g} %)."
+    faltan = [c for c, desc in datos["columnas"].items() if not desc]
+    if faltan:
+        mensaje += f" Sin descripción: {', '.join(faltan)}."
     return {
         "modelo": nombre_modelo,
         "columnas_documentadas": documentadas, "columnas_totales": total, "porcentaje": porcentaje,
-        "mensaje": f"{documentadas} de {total} columnas documentadas ({porcentaje:g} %).",
+        "mensaje": mensaje,
     }

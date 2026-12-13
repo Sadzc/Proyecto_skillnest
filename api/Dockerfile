@@ -13,6 +13,7 @@ RUN useradd --create-home --uid 10001 app
 COPY --chown=app:app api/ ./api/
 COPY --chown=app:app src/ ./src/
 COPY --chown=app:app manual_de_usuario.txt .
+COPY --chown=app:app data/ejemplo_dbt/ ./data/ejemplo_dbt/
 # El indice se crea en la primera consulta; Compose lo guarda en un volumen con nombre.
 RUN mkdir /app/vectorstore /app/logs && chown app:app /app /app/vectorstore /app/logs
 

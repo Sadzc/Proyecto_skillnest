@@ -137,7 +137,7 @@ def datos_extra(ruta):
     if ruta.startswith("/modelos/"):
         lineas = ["**Modelos que existen (datos de ejemplo)**", "",
                   "| Modelo | Descripcion |", "|---|---|"]
-        lineas += [f"| `{n}` | {d['descripcion']} |" for n, d in logica.SCHEMA.items()]
+        lineas += [f"| `{n}` | {d['descripcion'] or 'Sin descripción.'} |" for n, d in logica.SCHEMA.items()]
         return lineas + ["", "Cualquier otro nombre bien formado da 404.", ""]
     return []
 
