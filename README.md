@@ -280,6 +280,10 @@ Los contenedores `servicio-web`, `interfaz` e `interfaz-react` quedan detenidos,
 `docker compose -f api/compose.yml start` los vuelve a encender. El API sin Docker se detiene con
 Ctrl+C.
 
+## Video de la demo
+
+[skillnest_demostracion_proyecto](https://drive.google.com/file/d/1-5maPrg7eYuh4XzYYQmql3XXB5v7kxLj/view?usp=sharing)
+
 ## Problemas frecuentes
 
 | Síntoma | Qué hacer |
