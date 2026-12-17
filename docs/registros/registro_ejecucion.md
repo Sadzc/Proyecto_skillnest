@@ -2,7 +2,7 @@
 
 | Fecha UTC | Commit del código | Python | Imágenes |
 |---|---|---|---|
-| 2026-12-13T23:25:55+00:00 | 1193430 (sin cambios) | 3.14.4 | sha256:67309da1bd9c6bd93ef9d43089da2feed67adfcdb2a658ac031330c030c9872a (healthy), api-clase:0.4 (healthy) |
+| 2026-12-17T16:07:46+00:00 | b708c29 (sin cambios) | 3.14.4 | sha256:67309da1bd9c6bd93ef9d43089da2feed67adfcdb2a658ac031330c030c9872a (healthy), sha256:e4620560967b7288fcd84175c81b5b31a276f3965330e8f38903a32ca22f2051 (healthy) |
 
 | Componente | Tipo | Fuente |
 |---|---|---|
@@ -13,7 +13,7 @@
 | Modelo | simulado | ModeloSimulado, sin red ni clave |
 
 - Escenarios: 14 de 14 cumplidos (por la interfaz).
-- Pruebas automáticas: 209 pasan, 0 fallan.
+- Pruebas automáticas: 213 pasan, 0 fallan.
 - Ajustes: 5 iteraciones, 4 conservadas (ver docs/operacion/bitacora_ajustes.md).
 
 | Escenario | Categoría | Resultado |
