@@ -16,7 +16,7 @@ documentadas en http://127.0.0.1:8000/docs cuando está arriba:
 ## Requisitos
 
 - Para la composición: Docker con Compose. Comprueba con `docker compose version`.
-- Los puertos 8000 (API) y 8080 (interfaz) libres.
+- Los puertos 8000 (API), 8080 (interfaz) y 8081 (frontend React) libres.
 - Para trabajar sin Docker: Git y Python 3.14 (la versión de la imagen). El mínimo que permiten las
   dependencias fijadas es Python 3.12.
 - Para respuestas reales: una clave de la API de Gemini
@@ -92,6 +92,7 @@ MODO_MODELO=simulado python -m uvicorn main:app --app-dir api --port 8000
 
 - API y su documentación: http://127.0.0.1:8000/docs
 - Interfaz web (solo con Docker): http://127.0.0.1:8080
+- Frontend React (solo con Docker): http://127.0.0.1:8081
 
 En modo real, el índice (`vectorstore/`) se crea en la primera consulta: indexa el corpus (19 fragmentos con el ejemplo) y la
 respuesta puede tardar de 30 a 150 segundos.
@@ -110,7 +111,7 @@ python -m src.servicio_rag "¿Qué significa la columna route_id?"
 
 ## Cómo comprobar que funciona
 
-1. Con Docker, `docker compose -f api/compose.yml ps` debe mostrar `api` e `interfaz` en `healthy`.
+1. Con Docker, `docker compose -f api/compose.yml ps` debe mostrar `api`, `interfaz` y `frontend` en `healthy`.
 2. `curl -s http://127.0.0.1:8000/salud` debe devolver `"estado":"ok"`; `modelo_activo` dice quién
    responde (`real`, `simulado` o `respaldo`).
 3. Esta consulta debe devolver una respuesta con una fuente que empieza por `schema.yml`:
@@ -120,6 +121,7 @@ curl -s -X POST http://127.0.0.1:8000/consultas -H "Content-Type: application/js
 ```
 
 4. Con Docker, abre http://127.0.0.1:8080, escribe esa pregunta y pulsa Consultar.
+5. Con Docker, abre http://127.0.0.1:8081 y repite la misma prueba en el frontend React.
 
 Verificadores, desde la raíz y con el venv activo:
 
@@ -189,8 +191,8 @@ El detalle de cada una, con lo que se descartó y lo que cuesta, está en `docs/
   sola forma, sin repetir lo que envió quien consulta. Cuesta mantener los esquemas al día.
 - **D-04 · Defensa en capas.** Se filtran la pregunta y los fragmentos y se limpia la salida, porque un
   solo prompt no basta. Las reglas son patrones fijos y pueden fallar en ambos sentidos.
-- **D-05 · Dos contenedores.** La interfaz solo llama a la API y no recibe la clave. Cuesta una imagen
-  más y esperar a que la API esté sana.
+- **D-05 · Tres contenedores.** La interfaz y el frontend React solo llaman a la API y no reciben la
+  clave. Cuesta una imagen más por cada interfaz y esperar a que la API esté sana.
 - **D-06 · Referencia de la API generada.** `docs/api.md` sale de ejecutar ejemplos contra el
   servicio y un comando avisa si está viejo. Los ejemplos corren en modo simulado.
 
@@ -251,7 +253,7 @@ Autoevaluación: `python -m src.gate2.autoevaluacion_gate2`.
 |---|---|
 | `api/` | API FastAPI, verificadores, `api/compose.yml` y `api/Dockerfile` |
 | `api/interfaz/` | Interfaz web mínima (la que usa la composición) |
-| `api/frontend/` | Interfaz React; todavía no forma parte de la composición |
+| `api/frontend/` | Interfaz React (servicio `frontend` de la composición) |
 | `manual_de_usuario.txt` | Parte del corpus del RAG |
 | `src/servicio_rag.py` | Punto de entrada del asistente |
 | `src/indexar_corpus.py` | Indexación y corpus de `schema.yml` |
@@ -274,7 +276,7 @@ Autoevaluación: `python -m src.gate2.autoevaluacion_gate2`.
 docker compose -f api/compose.yml stop
 ```
 
-Los contenedores `servicio-web` e `interfaz` quedan detenidos, no eliminados;
+Los contenedores `servicio-web`, `interfaz` e `interfaz-react` quedan detenidos, no eliminados;
 `docker compose -f api/compose.yml start` los vuelve a encender. El API sin Docker se detiene con
 Ctrl+C.
 

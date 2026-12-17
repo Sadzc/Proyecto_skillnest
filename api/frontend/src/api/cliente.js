@@ -14,7 +14,7 @@ export class ErrorApi extends Error {
 async function pedir(ruta, opciones = {}) {
   const url = `${BASE}${ruta}`;
   const resp = await fetch(url, {
-    signal: AbortSignal.timeout(60_000),
+    signal: AbortSignal.timeout(180_000),
     ...opciones,
   });
 

@@ -49,15 +49,16 @@ reemplazada y se crea otra.
 - **Costo:** Las reglas son patrones fijos y no ven una orden disfrazada ni una afirmación sutil
   (LIM-03, LIM-04, LIM-05).
 
-## D-05 Dos contenedores: API e interfaz
+## D-05 Tres contenedores: API, interfaz y frontend
 
 - **Estado:** vigente
-- **Contexto:** La interfaz es una pieza de demostración y no debe poder tocar el modelo ni la clave.
-- **Decisión:** api e interfaz son dos servicios de api/compose.yml; la interfaz solo llama a la API
-  por la red interna.
+- **Contexto:** La interfaz y el frontend React son piezas de demostración y no deben poder tocar el
+  modelo ni la clave.
+- **Decisión:** api, interfaz y frontend son tres servicios de api/compose.yml; la interfaz y el
+  frontend solo llaman a la API por la red interna.
 - **Alternativas descartadas:** Una sola imagen: la interfaz heredaría el acceso a la clave. Una
   página servida por la API: no ejercitaría la red entre servicios.
-- **Costo:** Dos imágenes que mantener y un arranque que espera a que la API esté sana.
+- **Costo:** Una imagen más por cada interfaz y un arranque que espera a que la API esté sana.
 
 ## D-06 La referencia de la API se genera y se comprueba
 

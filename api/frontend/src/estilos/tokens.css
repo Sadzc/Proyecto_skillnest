@@ -3,14 +3,15 @@
 [data-tema="oscuro"] {
   --color-fondo:        #0b0f14;
   --color-superficie:   #141a22;
-  --color-superficie-2: #1c2430;
-  --color-borde:        #2a3444;
+  --color-superficie-2: #222c3a;
+  --color-borde:        #3d4a5e;
 
-  --color-texto:        #e2e8f0;
-  --color-texto-suave:  #94a3b8;
+  --color-texto:        #f8fafc;
+  --color-texto-suave:  #cbd5e1;
 
   --color-acento:       #22d3ee;
   --color-acento-hover: #06b6d4;
+  --color-sobre-acento: #06202a;
 
   --color-exito:  #34d399;
   --color-alerta: #fbbf24;
@@ -38,6 +39,7 @@
 
   --color-acento:       #0891b2;
   --color-acento-hover: #0e7490;
+  --color-sobre-acento: #ffffff;
 
   --color-exito:  #059669;
   --color-alerta: #d97706;

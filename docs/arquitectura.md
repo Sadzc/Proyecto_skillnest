@@ -5,7 +5,9 @@
 ```mermaid
 flowchart LR
   U[Analista] -->|navegador :8080| W[interfaz<br/>contenedor web]
+  U -->|navegador :8081| WR[frontend<br/>contenedor React]
   W -->|POST /consultas| A[servicio-web<br/>FastAPI :8000]
+  WR -->|POST /consultas| A
   subgraph API[Contenedor de la API]
     A --> F[Filtro de inyección]
     F --> C[Cadena LCEL]

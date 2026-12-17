@@ -14,9 +14,9 @@ piloto: lee la documentación de un proyecto dbt, no se conecta a la base de dat
 ## 2. Arquitectura (2 min)
 
 El servicio es una API con FastAPI y tres operaciones: salud, consultas y cobertura de un modelo.
-La interfaz corre en otro contenedor y solo habla con la API; los dos arrancan con Docker Compose
-(D-05). Para usar otro proyecto dbt basta con indicar su carpeta de archivos YAML: de ahí salen el
-índice y la cobertura.
+La interfaz y el frontend React corren cada uno en su contenedor y solo hablan con la API; los tres
+arrancan con Docker Compose (D-05). Para usar otro proyecto dbt basta con indicar su carpeta de
+archivos YAML: de ahí salen el índice y la cobertura.
 
 Una pregunta pasa primero por un filtro de inyección. Después, Chroma recupera los tres fragmentos
 más cercanos, que también se filtran. Gemini redacta la respuesta usando ese contexto y cita cada
@@ -67,7 +67,7 @@ están escritas con sus alternativas y su costo. Quedo abierto a preguntas.
 | N | Sección | Qué muestra |
 |---|---|---|
 | 1 | Problema | El costo estimado de hoy y el alcance del piloto |
-| 2 | Arquitectura | Diagrama: dos contenedores y el camino de una pregunta |
+| 2 | Arquitectura | Diagrama: tres contenedores y el camino de una pregunta |
 | 3 | Arquitectura | Las 6 decisiones y su costo |
 | 4 | Riesgos y límites | R-01 y R-06, y las limitaciones |
 | 5 | Demo | Los siete pasos |

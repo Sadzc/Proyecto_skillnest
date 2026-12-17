@@ -33,6 +33,21 @@ services:
       api:
         condition: service_healthy
 
+  frontend:
+    container_name: interfaz-react
+    build: ./frontend
+    image: interfaz-react:0.1
+    ports:
+      - "8081:8000"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8000/"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
 volumes:
   vectorstore:
   registros:
