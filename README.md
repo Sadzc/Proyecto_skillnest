@@ -93,7 +93,7 @@ MODO_MODELO=simulado python -m uvicorn main:app --app-dir api --port 8000
 - API y su documentación: http://127.0.0.1:8000/docs
 - Interfaz web (solo con Docker): http://127.0.0.1:8080
 
-En modo real, el índice (`vectorstore/`) se crea en la primera consulta: indexa el corpus (16 fragmentos con el ejemplo) y la
+En modo real, el índice (`vectorstore/`) se crea en la primera consulta: indexa el corpus (19 fragmentos con el ejemplo) y la
 respuesta puede tardar de 30 a 150 segundos.
 
 ### Uso desde la terminal (modo real)
@@ -164,12 +164,17 @@ pregunta
   -> citas resueltas a su fuente y limpieza de la salida
 ```
 
-Con el ejemplo, el corpus son 16 fragmentos: 9 de `data/ejemplo_dbt/schema.yml` (modelos
-`fct_revenue` y `dim_routes`) y 7 secciones de `manual_de_usuario.txt`. El modo simulado usa
+Con el ejemplo, el corpus son 19 fragmentos de 3 documentos: 9 de `data/ejemplo_dbt/schema.yml` (modelos
+`fct_revenue` y `dim_routes`), 3 de `data/ejemplo_dbt/calendario.yml` (modelo `dim_calendar`) y 7 secciones de
+`manual_de_usuario.txt`. El modo simulado usa
 `src/rag/cadena_simulada.py`, que recupera por palabras clave.
 
-Los registros (`logs/rag_logs.jsonl`) comparten un `trace_id` por consulta y guardan largos, conteos y
-huellas, no el texto de la pregunta.
+Cada consulta agrega una línea a `logs/consultas.jsonl` con la fecha, la pregunta, la latencia por
+etapa, los tokens y el costo estimado. Los eventos de `logs/rag_logs.jsonl` comparten un `trace_id` y
+guardan largos, conteos y huellas, no el texto de la pregunta.
+
+Los diagramas de arquitectura y de flujo, y el porqué de `chunk_size`, `k` y el modelo, están en
+`docs/arquitectura.md`.
 
 ## Decisiones técnicas
 

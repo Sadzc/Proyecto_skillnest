@@ -61,6 +61,7 @@ def commit_del_codigo():
         "--", ".",
         ":!docs/registros/registro_ejecucion.md",
         ":!logs/rag_logs.jsonl",
+        ":!logs/consultas.jsonl",
         ":!docs/resultados/",
     )
     sucio = "con cambios sin confirmar" if estado.strip() else "sin cambios"

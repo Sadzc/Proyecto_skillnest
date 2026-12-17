@@ -1,6 +1,6 @@
 from src.indexar_corpus import CORPUS, preparar_chunks
 
-FUENTES = {"schema.yml", "manual_de_usuario.txt"}
+FUENTES = {"schema.yml", "calendario.yml", "manual_de_usuario.txt"}
 
 
 def test_un_chunk_por_documento_con_chunk_size_400():
@@ -20,7 +20,7 @@ def test_metadata_permite_citar_la_fuente():
     chunks, _ = preparar_chunks(CORPUS)
     assert {c.metadata["fuente"] for c in chunks} == FUENTES
     for chunk in chunks:
-        if chunk.metadata["fuente"] == "schema.yml":
+        if chunk.metadata["fuente"].endswith(".yml"):
             assert chunk.metadata["modelo"]
         else:
             assert chunk.metadata["seccion"]
@@ -37,3 +37,7 @@ def test_documento_largo_se_divide_con_ids_consecutivos():
 def test_no_hay_chunks_vacios():
     chunks, _ = preparar_chunks(CORPUS)
     assert all(c.page_content.strip() for c in chunks)
+
+def test_el_corpus_tiene_al_menos_tres_documentos():
+    """R6: corpus propio de al menos 3 documentos simulados."""
+    assert len({e["fuente"] for e in CORPUS}) >= 3

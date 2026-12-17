@@ -18,7 +18,8 @@ services:
       - "8000:8000"
     volumes:
       - ${DBT_DOCS_DIR:-../data/ejemplo_dbt}:/app/dbt:ro
-      - vectorstore:/app/vectorstore   
+      - vectorstore:/app/vectorstore
+      - registros:/app/logs
 
   interfaz:
     container_name: interfaz
@@ -34,3 +35,4 @@ services:
 
 volumes:
   vectorstore:
+  registros:

@@ -20,6 +20,7 @@ from src.indexar_corpus import CORPUS, cargar_vectorstore, indexar_corpus, prepa
 from src.observabilidad.logging_rag import detectar_inyeccion, logger, procesar_consulta, trace_id_var
 from src.rag.recuperacion import MODELO_LLM, formatear_contexto, resolver_citas
 from src.observabilidad.registro_rag import calcular_costo
+from src.observabilidad.registro_consultas import CronometroPorEtapa
 
 CITA_INVALIDA = "Cita invalida / no encontrada"
 K = 3
@@ -76,12 +77,13 @@ def responder(pregunta, vectorstore, chat_model, k=K):
     """
     capturador = CapturadorDeChunks()
     auditoria = ColectorDeAuditoria()
+    cronometro = CronometroPorEtapa()
     logger.addHandler(auditoria)
     inicio = time.perf_counter()
     try:
         trace_id, mensaje = procesar_consulta(
             pregunta, vectorstore.as_retriever(search_kwargs={"k": k}), chat_model,
-            callbacks_extra=[capturador],
+            callbacks_extra=[capturador, cronometro],
         )
     finally:
         logger.removeHandler(auditoria)  # el colector vive solo durante esta consulta
@@ -100,6 +102,7 @@ def responder(pregunta, vectorstore, chat_model, k=K):
         "fuentes": {f"[{n}]": fuente for n, fuente in resueltas.items()},
         "citas_invalidas": [n for n, f in resueltas.items() if f == CITA_INVALIDA],
         "latencia_ms": latencia_ms,
+        "etapas_ms": cronometro.etapas_ms,
         "tokens": tokens,
         "costo_usd": calcular_costo(tokens) if tokens and tokens.get("total_tokens") else 0.0,
         "auditoria": auditoria.eventos,

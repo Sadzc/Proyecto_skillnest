@@ -87,7 +87,8 @@ def commit_vigente():
         return False, f"git diff fallo: {salida}"
     fuera = [
         linea for linea in salida.splitlines()
-        if linea and not linea.startswith("docs/") and linea != "logs/rag_logs.jsonl"
+        if linea and not linea.startswith("docs/")
+        and linea not in ("logs/rag_logs.jsonl", "logs/consultas.jsonl")
     ]
     if fuera:
         return False, f"hay cambios desde {hash_} fuera de docs/ y logs/rag_logs.jsonl: {fuera}"

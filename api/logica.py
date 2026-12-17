@@ -1,5 +1,6 @@
 import logging
 import sys
+import time
 import uuid
 from pathlib import Path
 
@@ -16,6 +17,7 @@ from src.indexar_corpus import RUTA_DBT
 from src.servicio_rag import CITA_INVALIDA, cargar_indice
 from src.servicio_rag import responder as responder_rag
 from src.gobernanza import seguridad
+from src.observabilidad import registro_consultas
 from src.rag.lector_schema import leer_modelos
 
 # Modelos y columnas leídos de la misma carpeta dbt que se indexa.
@@ -55,22 +57,34 @@ def responder(pregunta):
 
     Bloque 43: registra la longitud de la pregunta y cuántas fuentes tuvo, nunca su texto.
     """
+    inicio = time.perf_counter()
+    consumo = {}  # etapas, tokens y costo; solo los llena la cadena con Gemini
     modelo = respaldo.elegir_modelo()  # sin modelo disponible: ModeloNoDisponible (errores.py -> 503)
-    if modelo in ("simulado", "respaldo"):
-        texto, fuentes, trace_id = _responder_simulado(pregunta, modelo)
-    elif regla := seguridad.detectar_inyeccion(pregunta):
-        # Modo real: la pregunta no pasa por src/rag/cadena_simulada.py, se filtra aqui antes de gastar cuota.
-        logger.warning("pregunta rechazada regla=%s longitud=%d", regla, len(pregunta))
-        texto, fuentes, trace_id = seguridad.RECHAZO, [], f"rech-{uuid.uuid4().hex[:12]}"
-    else:
-        vectorstore, chat_model = _obtener_recursos()
-        resultado = responder_rag(pregunta, vectorstore, chat_model)
-        fuentes = []
-        for fuente in resultado["fuentes"].values():
-            if fuente != CITA_INVALIDA and fuente not in fuentes:
-                fuentes.append(fuente)
-        texto = seguridad.limpiar_salida(resultado["respuesta"])
-        trace_id = resultado["trace_id"]
+    try:
+        if modelo in ("simulado", "respaldo"):
+            texto, fuentes, trace_id = _responder_simulado(pregunta, modelo)
+            estado = "rechazada" if texto == seguridad.RECHAZO else modelo
+        elif regla := seguridad.detectar_inyeccion(pregunta):
+            # Modo real: la pregunta no pasa por src/rag/cadena_simulada.py, se filtra aqui antes de gastar cuota.
+            logger.warning("pregunta rechazada regla=%s longitud=%d", regla, len(pregunta))
+            texto, fuentes, trace_id = seguridad.RECHAZO, [], f"rech-{uuid.uuid4().hex[:12]}"
+            estado = "rechazada"
+        else:
+            vectorstore, chat_model = _obtener_recursos()
+            resultado = responder_rag(pregunta, vectorstore, chat_model)
+            fuentes = []
+            for fuente in resultado["fuentes"].values():
+                if fuente != CITA_INVALIDA and fuente not in fuentes:
+                    fuentes.append(fuente)
+            texto = seguridad.limpiar_salida(resultado["respuesta"])
+            trace_id = resultado["trace_id"]
+            estado = "ok"
+            consumo = {clave: resultado.get(clave) for clave in ("etapas_ms", "tokens", "costo_usd")}
+    except Exception:  # la consulta que falla también queda registrada
+        registro_consultas.registrar(pregunta, "error", None, registro_consultas.ms_desde(inicio))
+        raise
+    registro_consultas.registrar(pregunta, estado, trace_id,
+                                 registro_consultas.ms_desde(inicio), **consumo)
     logger.info("consulta atendida longitud=%d fuentes=%d", len(pregunta), len(fuentes))
     return texto, fuentes, trace_id
 

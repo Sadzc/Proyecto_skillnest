@@ -1,0 +1,11 @@
+# Ejemplo de documentación dbt (simulada): calendario del warehouse de rutas.
+version: 2
+
+models:
+  - name: dim_calendar
+    description: "El modelo dim_calendar es la dimensión de calendario del warehouse. Tiene una fila por cada día."
+    columns:
+      - name: dia
+        description: "La columna dia en dim_calendar es la fecha calendario que identifica cada fila. Se relaciona con fct_revenue.fecha."
+      - name: es_feriado
+        description: "La columna es_feriado en dim_calendar indica si ese día es feriado."

@@ -7,7 +7,7 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 from src.indexar_corpus import CORPUS, preparar_chunks
 from src.rag.recuperacion import construir_prompt, formatear_contexto, resolver_citas
 
-FUENTES = ("schema.yml", "manual_de_usuario.txt")
+FUENTES = ("schema.yml", "calendario.yml", "manual_de_usuario.txt")
 
 @pytest.fixture
 def vectorstore(tmp_path):

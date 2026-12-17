@@ -260,6 +260,7 @@ Cuántas columnas del modelo tienen descripción y qué porcentaje representan.
 
 | Modelo | Descripcion |
 |---|---|
+| `dim_calendar` | El modelo dim_calendar es la dimensión de calendario del warehouse. Tiene una fila por cada día. |
 | `fct_revenue` | El modelo fct_revenue es la tabla de hechos con los ingresos diarios por ruta. Contiene una fila por día y por ruta activa. |
 | `dim_routes` | El modelo dim_routes es la dimensión con el catálogo de rutas activas del sistema. Tiene una fila por ruta. |
 

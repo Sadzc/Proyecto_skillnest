@@ -25,7 +25,7 @@ porque la documentación cambia y cada respuesta debe tener fuente (D-01).
 
 El modelo real es el comportamiento por omisión; el simulado sirve para probar sin red ni cuota, y
 sin clave el servicio responde 503 en vez de fingir (D-02). Los errores tienen siempre la misma
-forma (D-03) y la referencia de la API se genera ejecutando ejemplos (D-06). Hay 209 pruebas
+forma (D-03) y la referencia de la API se genera ejecutando ejemplos (D-06). Hay 213 pruebas
 automáticas.
 
 ## 3. Riesgos y límites (2 min)
