@@ -22,6 +22,8 @@ from src.gate3.rubrica_gate3 import CRITERIOS, ENTREGABLES, NO_COMPENSABLES, UMB
 
 INFORME = Path("docs/gate3.md")
 TOPE_DE_UNA_FUENTE = 600
+# Con --real, cada respuesta de Gemini tarda de 30 s a 7 min (medido el 17-12-2026: 28 s, 154 s y 417 s).
+TOPE_POR_FUENTE = {"servicio": 1500}
 COMPOSE = ["docker", "compose", "-f", "api/compose.yml"]
 PY = sys.executable
 IA = ["tests/rag/test_cadena.py", "tests/rag/test_fundamentacion.py", "tests/rag/test_modelo.py",
@@ -60,7 +62,7 @@ FUENTES = {
 LIMITES_DEL_INFORME = [
     "Que la presentacion o el video se hayan hecho: solo se mide el guion.",
     "Que el tiempo de la demo sea el de una persona real: es una estimacion.",
-    "Que el modelo real responda igual cada vez.",
+    "Que el modelo real responda igual cada vez ni en el mismo tiempo: con --real el servicio tardo entre 5 y 10 minutos segun el dia.",
     "Lo que solo confirma el evaluador (ver la seccion anterior).",
     "Lo que viva en los contenedores, si el modo fue sin Docker.",
 ]
@@ -100,12 +102,13 @@ def primera_causa(salida, codigo):
 
 def correr_fuente(nombre, real=False):
     orden, _ = FUENTES[nombre]
+    tope = TOPE_POR_FUENTE.get(nombre, TOPE_DE_UNA_FUENTE)
     try:
         r = subprocess.run(orden, capture_output=True, text=True, encoding="utf-8",
                            errors="replace", env=entorno(real and nombre == "servicio"),
-                           timeout=TOPE_DE_UNA_FUENTE)
+                           timeout=tope)
     except subprocess.TimeoutExpired:
-        return 0, 1, f"tardo mas de {TOPE_DE_UNA_FUENTE} s"
+        return 0, 1, f"tardo mas de {tope} s"
     salida = r.stdout + r.stderr
     cumplidas, total = leer_cifras(salida, r.returncode, "pytest" in orden)
     causa = primera_causa(salida, r.returncode) if cumplidas != total else ""
