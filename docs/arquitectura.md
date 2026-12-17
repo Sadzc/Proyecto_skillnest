@@ -44,7 +44,7 @@ flowchart TD
 | Agente | No se usa en el servicio | La consulta es siempre el mismo recorrido; no hay herramientas que elegir | El agente de `src/laboratorio/` es un ejercicio aparte |
 | Modelo | `gemini-3.6-flash` | Comparación en `docs/diseno/decision-arquitectura.md` | Latencia y cuota gratuita limitada |
 | `chunk_size` | 400 caracteres, solapamiento 20 | La entrada más larga del corpus de ejemplo tiene 341, así que ninguna definición queda cortada | No se compararon otros tamaños; con documentos largos habría que evaluarlo |
-| `k` | 3 | Recall 0,923 en 14 preguntas, medido cuando el corpus tenía 16 fragmentos (`docs/registros/registro_ensayo_gate2.md`); no se repitió con el tercer documento | Precisión 0,381: llegan fragmentos que no hacen falta |
+| `k` | 3 | Precisión 0,381 y recall 0,923 en las mismas 14 preguntas sobre 19 fragmentos (`docs/resultados/resultados_evaluacion.txt`). Con 16 fragmentos fueron 0,381 y 0,923 | Precisión 0,381: llegan fragmentos que no hacen falta |
 | Herramientas | Ninguna en el servicio | No hacen falta para leer y citar documentación | No ejecuta consultas en la base de datos |
 
 ## Observabilidad

@@ -1,4 +1,4 @@
-Fecha: 2026-12-13
+Fecha: 2026-12-17
 Configuracion: k=3, chunk_size=400, chunk_overlap=20
 
 0.33  1.00  cada cuanto se genera una fila en la tabla de ingresos
